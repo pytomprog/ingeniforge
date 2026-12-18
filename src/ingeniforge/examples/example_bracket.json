@@ -1,0 +1,221 @@
+{
+ "kind": "ingeniforge-save",
+ "version": 2,
+ "units": "mm",
+ "named": true,
+ "parameters": {
+  "depth": {
+   "value": 80,
+   "unit": "mm",
+   "about": "depth under the shelf",
+   "min": 50,
+   "max": 200
+  },
+  "height": {
+   "value": 60,
+   "unit": "mm",
+   "about": "height against the wall",
+   "min": 40,
+   "max": 150
+  },
+  "width": {
+   "value": 30,
+   "unit": "mm",
+   "about": "width",
+   "min": 20,
+   "max": 60
+  },
+  "thickness": {
+   "value": 5,
+   "unit": "mm",
+   "about": "thickness of the plates",
+   "min": 3,
+   "max": 10
+  },
+  "screw": {
+   "value": 4.5,
+   "unit": "mm",
+   "about": "holes of the screws",
+   "min": 3,
+   "max": 6
+  }
+ },
+ "about": {
+  "title": "Shelf bracket",
+  "text": "One part to print, made of five dimensions. Move a slider under Parameters: the holes and the rib follow.",
+  "notes": [
+   {
+    "on": "bracket",
+    "text": "Print it lying on its side: no support, and the layers do not split."
+   }
+  ]
+ },
+ "project": "Example: shelf bracket",
+ "steps": [
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "bracket",
+    "mode": "new",
+    "base_center": [
+     "depth / 2",
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": "thickness",
+    "size": {
+     "x": "depth",
+     "y": "width"
+    }
+   },
+   "feature": "base",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "bracket",
+    "mode": "add",
+    "base_center": [
+     "thickness / 2",
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": "height",
+    "size": {
+     "x": "thickness",
+     "y": "width"
+    }
+   },
+   "feature": "wall",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "bracket",
+    "mode": "add",
+    "side": "symmetric",
+    "distance": "thickness",
+    "profile": {
+     "plane": "XZ",
+     "offset": 0,
+     "start": [
+      "thickness / 2",
+      "thickness / 2"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        "depth * 0.8",
+        "thickness / 2"
+       ]
+      },
+      {
+       "line_to": [
+        "thickness / 2",
+        "height * 0.85"
+       ]
+      }
+     ]
+    }
+   },
+   "feature": "rib",
+   "filled": []
+  },
+  {
+   "tool": "hole",
+   "args": {
+    "part": "bracket",
+    "entry_point": [
+     "depth * 0.6",
+     "-width / 2 + 7",
+     "thickness"
+    ],
+    "direction": "-Z",
+    "diameter": "screw",
+    "through": true
+   },
+   "feature": "shelf_left",
+   "filled": []
+  },
+  {
+   "tool": "hole",
+   "args": {
+    "part": "bracket",
+    "entry_point": [
+     "thickness",
+     "-width / 2 + 7",
+     "height * 0.75"
+    ],
+    "direction": "-X",
+    "diameter": "screw",
+    "through": true
+   },
+   "feature": "wall_left",
+   "filled": []
+  },
+  {
+   "tool": "hole",
+   "args": {
+    "part": "bracket",
+    "entry_point": [
+     "depth * 0.6",
+     "width / 2 - 7",
+     "thickness"
+    ],
+    "direction": "-Z",
+    "diameter": "screw",
+    "through": true
+   },
+   "feature": "shelf_right",
+   "filled": []
+  },
+  {
+   "tool": "hole",
+   "args": {
+    "part": "bracket",
+    "entry_point": [
+     "thickness",
+     "width / 2 - 7",
+     "height * 0.75"
+    ],
+    "direction": "-X",
+    "diameter": "screw",
+    "through": true
+   },
+   "feature": "wall_right",
+   "filled": []
+  }
+ ],
+ "waiting": [],
+ "parts": {
+  "bracket": {
+   "volume": 26077.174,
+   "bbox": {
+    "min": [
+     0.0,
+     -15.0,
+     0.0
+    ],
+    "max": [
+     80.0,
+     15.0,
+     60.0
+    ],
+    "size": [
+     80.0,
+     30.0,
+     60.0
+    ],
+    "center": [
+     40.0,
+     0.0,
+     30.0
+    ]
+   }
+  }
+ }
+}

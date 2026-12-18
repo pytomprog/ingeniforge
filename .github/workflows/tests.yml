@@ -1,0 +1,49 @@
+name: tests
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pyvista/setup-headless-display-action@v4  # OpenGL: these machines have no graphics card
+        if: runner.os != 'macOS'
+      - run: pipx install uv
+      - run: uv sync
+      - run: uv run pytest -q -n auto --dist worksteal -m "not slow" --maxfail=60 --tb=short
+  install:  # as a user does: the package alone, without this folder; Codex and Claude read the result
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run: {shell: bash}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pyvista/setup-headless-display-action@v4
+        if: runner.os != 'macOS'
+      - run: pipx install uv && uv build --wheel -o dist
+      - run: uv tool install --python 3.12 dist/*.whl && uv tool dir --bin >> "$GITHUB_PATH"
+      - run: cd "$RUNNER_TEMP" && ingeniforge setup "my projects" && ingeniforge check "my projects"
+      - run: npm install -g @openai/codex @anthropic-ai/claude-code
+      - name: Codex reads the folder
+        run: |
+          cd "$RUNNER_TEMP/my projects" && mkdir -p ~/.codex
+          python -c "import json,os;print('[projects.'+json.dumps(os.getcwd())+']\ntrust_level = \"trusted\"')" > ~/.codex/config.toml
+          codex mcp list | tee list.txt && grep ingeniforge list.txt
+      - name: Claude reads the folder
+        run: cd "$RUNNER_TEMP/my projects" && (claude mcp list | tee list.txt; grep ingeniforge list.txt)

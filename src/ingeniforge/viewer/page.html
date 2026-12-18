@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IngeniForge: 3D view</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light; --ink: #1f2933; --soft: #5b6875; --line: #cfd6dd; --panel: #ffffffee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: #eef1f4; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas.drag { cursor: grabbing; }
+  .panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  #bar { top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; width: fit-content; max-width: calc(100% - 20px); }
+  #bar div { display: flex; gap: 4px; align-items: center; }
+  button, select { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+  button:hover { border-color: var(--soft); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #1769aa; outline-offset: 1px; }
+  label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+  #parts { left: 10px; bottom: 10px; max-width: min(360px, 60%); max-height: 45%; overflow: auto; }
+  #parts .row { display: flex; gap: 8px; align-items: baseline; }
+  #parts .fold { display: block; width: 100%; position: sticky; top: -8px; z-index: 1; border: 0; border-radius: 0; background: #fff; padding: 2px 0; text-align: left; font-weight: 600; }
+  #parts.tree { max-width: min(400px, 70%); max-height: calc(100% - 90px); }
+  #parts .node { padding: 1px 4px; margin-left: 2px; border-radius: 4px; display: flex; gap: 6px; align-items: center; }
+  #parts .node.on { background: #fbd3e6; } #parts .node.hit { background: #f8c9c4; }
+  #parts .kids { margin-left: 13px; border-left: 1px solid var(--line); padding-left: 5px; }
+  #parts .tw { border: 0; background: none; padding: 0; width: 16px; flex: none; color: var(--soft); }
+  #parts .nm { border: 0; background: none; padding: 0; text-align: left; }
+  #parts .move { display: flex; gap: 6px; align-items: center; margin-left: 26px; }
+  #parts .move input[type=range] { width: 120px; } #parts .move input[type=number] { width: 74px; font: inherit; }
+  #parts .move button { padding: 0 7px; min-width: 28px; }
+  #said { color: #a3261b; font-weight: 600; }
+  #said.calm { color: var(--soft); font-weight: 400; } button:disabled { opacity: .4; cursor: default; }
+  canvas.grab { cursor: move; }
+  #bar [hidden] { display: none; } #which { max-width: 220px; } #news { color: #8a3b00; border-color: #d9a25f; font-weight: 600; }
+  #parts i { flex: none; width: 11px; height: 11px; border-radius: 2px; align-self: center; }
+  #parts .bar { color: #8a3b00; font-weight: 600; margin: 2px 0; }
+  .soft { color: var(--soft); font-variant-numeric: tabular-nums; }
+  #tip { pointer-events: none; padding: 2px 7px; display: none; white-space: nowrap; }
+  #pick { right: 10px; bottom: 10px; display: none; max-width: 50%; overflow-wrap: anywhere; }
+  #side { position: absolute; right: 10px; top: 58px; width: min(330px, 60%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; overflow: auto; pointer-events: none; }
+  #side .panel { position: static; pointer-events: auto; max-width: 100%; } #side .wide { width: 100%; }
+  #side .head { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; }
+  #info p { margin: 4px 0; } #info ul { margin: 4px 0; padding: 0; list-style: none; } #info li { padding-left: 18px; text-indent: -18px; } #info li::before { display: inline-block; width: 18px; text-indent: 0; font-weight: 700; } #info .good li::before { content: "+"; color: #1c7a3e; } #info .weak li::before { content: "−"; color: #a3261b; }
+  #mats .item { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 5px 4px; overflow-wrap: anywhere; } #mats .item:hover { background: #f1f4f7; } #mats .item.on { background: #fdeccf; }
+  #mats .item .soft { display: block; } #mats .more { padding: 2px 4px 8px; background: #fdf6e8; overflow-wrap: anywhere; } #mats .more div { margin-top: 2px; } a { color: #1769aa; }
+  @media (max-width: 700px) { #side { max-height: 45% !important; } }
+  #tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } #tags svg { position: absolute; inset: 0; width: 100%; height: 100%; } #tags line { stroke: var(--ink); stroke-width: 1; opacity: .55; } #tags circle { fill: var(--ink); }
+  #tags button { position: absolute; pointer-events: auto; max-width: 190px; padding: 2px 7px; font-size: 13px; line-height: 1.25; text-align: left; background: #fffffff2; }
+  #params .grp { color: var(--soft); margin-top: 6px; } #params .val { display: flex; gap: 6px; align-items: center; padding: 1px 0; }
+  #params .val .soft { width: 24px; } #params .val span:first-child { flex: 1; min-width: 70px; overflow-wrap: anywhere; } #params .val input[type=number] { width: 78px; font: inherit; } #params .val input[type=range] { width: 90px; }
+  #params .led { color: var(--soft); } #asked { font-weight: 600; } #asked.bad { color: #a3261b; } #asked small { display: block; font-weight: 400; }
+  :is(#wiring, #lists) { inset: 10px; z-index: 5; background: #fff; overflow: auto; padding: 10px 14px; } :is(#wiring, #lists)[hidden] { display: none; } :is(#wiring, #lists) .top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; position: sticky; top: -10px; left: 0; background: #fff; padding: 6px 0; z-index: 1; }
+  :is(#wiring, #lists) svg { max-width: 100%; height: auto; display: block; margin: 0 auto; } :is(#wiring, #lists) svg.one .wire { opacity: .13; } :is(#wiring, #lists) svg.one .wire.on { opacity: 1; } :is(#wiring, #lists) .module { cursor: pointer; }
+  :is(#wiring, #lists) table { border-collapse: collapse; width: 100%; margin-top: 10px; } :is(#wiring, #lists) td, :is(#wiring, #lists) th { border: 1px solid var(--line); padding: 3px 8px; text-align: left; } :is(#wiring, #lists) .kind th { background: #eef1f4; } :is(#wiring, #lists) tr.on td { background: #fdf6e8; } :is(#wiring, #lists) tr.done td { color: var(--soft); }
+  :is(#wiring, #lists) i, #pick i { display: inline-block; width: 11px; height: 11px; border: 1px solid #5b6875; border-radius: 3px; margin-right: 6px; } .alert { color: #a3261b; font-weight: 600; } .warn { color: #8a3b00; } #pick ul { margin: 4px 0 0; padding: 0; list-style: none; }
+  #menu { z-index: 6; background: #fff; box-shadow: 0 3px 12px #1f293333; min-width: 210px; max-width: 320px; padding: 4px; } #menu[hidden] { display: none; } #menu .soft { padding: 4px 8px 2px; overflow-wrap: anywhere; } #menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  #menu button { display: flex; justify-content: space-between; gap: 16px; width: 100%; border: 0; background: none; padding: 5px 8px; text-align: left; } #menu button:hover, #menu button:focus-visible { background: #e7eef5; } #menu kbd, .acts kbd { font: inherit; color: var(--soft); }
+  .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } #back { color: #8a3b00; border-color: #d9a25f; font-weight: 600; } #parts .node .dots { visibility: hidden; border: 0; background: none; padding: 0 5px; margin-left: auto; } #parts .node:hover .dots, #parts .node .dots:focus-visible, #parts .node.on .dots { visibility: visible; }
+  #parts .node.off .nm { opacity: .45; }
+  #configs .cfg { display: flex; gap: 4px; margin-top: 4px; } #configs .cfg button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; } #configs .cfg.on button:first-child { background: #e0efe4; border-color: #1c7a3e; font-weight: 600; } #configs .cfg small { display: block; color: var(--soft); font-weight: 400; } #configs input { font: inherit; flex: 1; min-width: 0; }
+  #handles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } #handles g { pointer-events: auto; cursor: move; touch-action: none; } #handles polyline, #handles line { fill: none; stroke-width: 3; } #handles .grip { stroke: transparent; stroke-width: 14; } #handles g:hover :not(.grip) { stroke-width: 5; }
+  .tick { text-align: center !important; } .tick button { border: 0; background: none; padding: 0 3px; color: var(--soft); } .top .add { display: flex; gap: 4px; } .top input { font: inherit; width: 170px; } #lists tr.sum td { font-weight: 600; background: #eef1f4; } .top .on { background: #e0efe4; border-color: #1c7a3e; font-weight: 600; }
+  @media print { html, body { height: auto; overflow: visible; background: #fff; } body.paper > *:not(.sheet) { display: none !important; } .sheet { position: static !important; border: 0 !important; overflow: visible !important; padding: 0 !important; } .sheet .top, .sheet td button, .tick button { display: none !important; } .sheet tr { break-inside: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } @page { size: A4 landscape; margin: 10mm; } }
+  #msg { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; max-width: 380px; padding: 14px 18px; }
+  #msg[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of the part"></canvas>
+<div id="tags"></div>
+<svg id="handles" aria-hidden="true"></svg>
+<div id="bar" class="panel">
+  <div id="models" hidden><label for="which">Project</label><select id="which"></select><button id="news" hidden></button></div>
+  <div><button data-v="iso">Iso</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="right">Right</button><button id="fit">Fit</button></div>
+  <div><label><input type="checkbox" id="edges" checked> Edges</label><label><input type="checkbox" id="glass"> See-through</label></div>
+  <div id="painted" hidden><label for="colors">Colours</label><select id="colors"><option value="">distinct</option><option value="real">realistic</option></select></div>
+  <div id="tagged" hidden><label for="which_tags">Labels</label><select id="which_tags"><option value="">none</option><option value="notes">notes</option><option value="mats">materials</option></select></div>
+  <div id="wired" hidden><label><input type="checkbox" id="wires" checked> Wires</label><label title="Also show, faintly, the wires hidden by the parts"><input type="checkbox" id="through" checked> Through the parts</label><label title="Where wires are not allowed" hidden><input type="checkbox" id="zones"> Keep-out zones</label><button id="plan">Wiring diagram</button></div>
+  <div id="scenery" hidden><label title="What is around the object: table, track…"><input type="checkbox" id="around" checked> Surroundings</label></div>
+  <button id="todo" hidden>Checklists</button>
+  <div id="modes" hidden><button id="mode"></button></div>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="fr">Français</option></select>
+  <button id="back" hidden title="Key R">Show all</button>
+  <div><label for="axis">Section</label><select id="axis"><option value="">none</option><option>X</option><option>Y</option><option>Z</option></select><input type="range" id="cut" min="0" max="1000" value="500" aria-label="Position of the section" hidden><span id="cutv" class="soft"></span></div>
+</div>
+<div id="wiring" class="panel" role="dialog" aria-label="Wiring" hidden></div>
+<div id="lists" class="panel" role="dialog" aria-label="Checklists" hidden></div>
+<div id="parts" class="panel" hidden></div>
+<div id="side"><div id="info" class="panel wide" hidden></div><div id="configs" class="panel wide" hidden></div><div id="mats" class="panel wide" hidden></div><div id="params" class="panel" hidden></div></div>
+<div id="pick" class="panel" role="status"></div>
+<div id="tip" class="panel"></div>
+<div id="menu" class="panel" role="menu" hidden></div>
+<div id="msg" class="panel">Waiting for a part.<br><span class="soft">Ask Claude to build one: it will appear here.</span></div>
+<script>
+"use strict";
+// ---- language: English in the code, the others here. `{0}` is filled. Chosen in the bar, else the browser's. ----
+const WORDS = { fr: {
+  "cut wire": "fil coupé", "jumper": "jumper", "cable": "câble", "male-male": "mâle-mâle", "male-female": "mâle-femelle", "female-male": "mâle-femelle", "female-female": "femelle-femelle", "red": "rouge", "black": "noir", "orange": "orange", "yellow": "jaune", "green": "vert", "blue": "bleu", "purple": "violet", "brown": "marron", "pink": "rose", "cyan": "turquoise", "grey": "gris", "white": "blanc", "free: ": "libres : ", "seen from above": "vue de dessus", "seen from below": "vue de dessous", "seen from the front": "vue de face", "seen from the back": "vue de derrière", "seen from the left": "vue de gauche", "seen from the right": "vue de droite",
+  " (already there)": " (déjà là)",
+  "(disconnected) IngeniForge": "(déconnecté) IngeniForge",
+  " (name copied)": " (nom copié)",
+  "+ Column": "+ Colonne",
+  ", closed": ", fermé",
+  ", prices incomplete": ", prix incomplets",
+  "3D shape": "Forme 3D",
+  "3D view of the part": "Vue 3D de la pièce",
+  ": ": " : ",
+  "about X": "autour de X",
+  "about Y": "autour de Y",
+  "about Z": "autour de Z",
+  "across": "travers",
+  "Actions on {0}": "Actions sur {0}",
+  "along X": "en X",
+  "along Y": "en Y",
+  "along Z": "en Z",
+  "already there": "déjà là",
+  "Also show, faintly, the wires hidden by the parts": "Voir aussi, en transparence, les fils cachés par les pièces",
+  " and ": " et ",
+  "angle": "angle",
+  "around the object": "autour de l'objet",
+  "Ask Claude to build one: it will appear here.": "Demande à Claude d'en construire une : elle apparaîtra ici.",
+  "Assembly": "Assemblage",
+  "ball": "rotule",
+  "Buy": "Acheter",
+  "IngeniForge: 3D view": "IngeniForge : vue 3D",
+  "Careful: ": "Attention : ",
+  " changed": " modifié",
+  "Checklists": "Listes à cocher",
+  "Close": "Fermer",
+  "Collisions not checked: the computation failed.": "Collisions non vérifiées : le calcul n'a pas abouti.",
+  "Collisions not checked: the conversation that made this model is closed or busy.": "Collisions non vérifiées : la conversation qui a fait ce modèle est fermée ou occupée.",
+  "Colour": "Couleur",
+  "Colours": "Couleurs",
+  "Columns not changed: the conversation that made this model is closed.": "Colonnes inchangées : la conversation qui a fait ce modèle est fermée.",
+  "Computing…": "Calcul en cours…",
+  "configuration": "configuration",
+  "Configuration not kept: the 3D view is an old version, start it again.": "Configuration non gardée : la vue 3D est d'une ancienne version, il faut la relancer.",
+  "Configuration not kept: the conversation that made this model is closed or busy.": "Configuration non gardée : la conversation qui a fait ce modèle est fermée ou occupée.",
+  "Connected": "Branché",
+  "Connector": "Connecteur",
+  "cylindrical": "pivot glissant",
+  "Datasheet": "Fiche technique",
+  "Delete the column {0}": "Supprimer la colonne {0}",
+  "Delete this column and its ticks": "Supprimer cette colonne et ses coches",
+  "Delete this configuration": "Supprimer cette configuration",
+  "Delete {0}": "Supprimer {0}",
+  "Delete?": "Supprimer ?",
+  "Disconnected. It will come back by itself as soon as Claude uses the tools, or run: ingeniforge view": "Vue déconnectée. Elle reprendra toute seule dès que Claude utilisera les outils, ou lance : ingeniforge view",
+  "distinct": "distinctes",
+  "Edge of {0}": "Arête de {0}",
+  "Edges": "Arêtes",
+  "Error: ": "Erreur : ",
+  "Explanations": "Explications",
+  "Face of {0}": "Face de {0}",
+  "Fade the rest": "Reste transparent",
+  "File ready": "Fichier prêt",
+  "Fit": "Recadrer",
+  "fixed": "fixe",
+  "Fold or unfold": "Plier ou déplier",
+  "Fold the list": "Replier la liste",
+  "free": "libre",
+  "From": "De",
+  "from {0} to {1}": "de {0} à {1}",
+  "Front": "Avant",
+  "Grounds": "Masses",
+  "group": "groupe",
+  "Have it made": "Faire fabriquer",
+  "Hide": "Cacher",
+  "Insertion bar after step {1}: {0} step waiting": "Barre d'insertion après l'étape {1} : {0} étape en attente",
+  "Insertion bar after step {1}: {0} steps waiting": "Barre d'insertion après l'étape {1} : {0} étapes en attente",
+  "Isolate": "Isoler",
+  "Isolate with what is mounted on it ({0})": "Isoler avec ce qui est monté dessus ({0})",
+  "Isolate, hide…": "Isoler, cacher…",
+  "It cannot be set: the 3D view is stopped or an old version.": "Réglage impossible : la vue 3D est arrêtée ou d'une ancienne version.",
+  "It touches: {0}": "Ça touche : {0}",
+  "Item": "Désignation",
+  "Keep": "Garder",
+  "Keep this position as…": "Garder cette position sous le nom…",
+  "Keep-out zones": "Zones interdites",
+  "Key R": "Touche R",
+  "Key {0}": "Touche {0}",
+  "Labels": "Étiquettes",
+  "Length": "Longueur",
+  "Looking for collisions…": "Recherche des collisions…",
+  "Made": "Fabriqué",
+  "Mass": "Masse",
+  "Material": "Matière",
+  "materials": "matériel",
+  "Materials": "Matériel",
+  "Mock-up kept to compare: collisions are not checked here.": "Maquette gardée pour comparer : collisions non vérifiées ici.",
+  "Mock-up kept to compare: this move stays in the page.": "Maquette gardée pour comparer : ce déplacement reste dans la page.",
+  "Mock-up: {0}": "Maquette : {0}",
+  "Motors and loads": "Moteurs et charges",
+  "Move": "Déplacer",
+  "Move shown here only: the 3D view is an old version, start it again.": "Déplacement visible ici seulement : la vue 3D est d'une ancienne version, il faut la relancer.",
+  "Move shown here only: the conversation that made this model is closed or busy.": "Déplacement visible ici seulement : la conversation qui a fait ce modèle est fermée ou occupée.",
+  "moved by hand": "déplacement à la main",
+  "Name of the configuration": "Nom de la configuration",
+  "Name of the new column": "Nom de la nouvelle colonne",
+  "New column: labelled…": "Nouvelle colonne : étiqueté…",
+  "No collision along this motion.": "Aucune collision sur ce parcours.",
+  "No limits: ask Claude to give some to play this motion": "Pas de butées : demande à Claude d'en donner pour animer ce mouvement",
+  "No.": "N°",
+  "none": "non",
+  "Not checked: ": "Non vérifié : ",
+  "not drawn": "pas dessiné",
+  "Note": "Remarque",
+  "Nothing more in the list.": "Rien de plus dans la liste.",
+  "Ordered": "Commandé",
+  "Parameters": "Paramètres",
+  "part": "pièce",
+  "Parts": "Pièces",
+  "Parts changed since the wires were routed: ask Claude to check the wiring.": "Des pièces ont changé depuis le tracé des fils : demande à Claude de vérifier le câblage.",
+  "Path: ": "Passage : ",
+  "placed": "posé",
+  "planar": "appui plan",
+  "Play this way ({0}) without changing the model": "Animer dans ce sens ({0}), sans rien changer au modèle",
+  "Play {0}, way {1}": "Animer {0}, sens {1}",
+  "position": "position",
+  " (follows)": " (suit)",
+  "{0} for {1}": "{0} de {1}",
+  "Position of the section": "Position de la coupe",
+  "Power supply": "Alimentation",
+  "Price": "Prix",
+  "prices incomplete": "prix incomplets",
+  "Print": "Imprimer",
+  "Process": "Fabrication",
+  "Product page": "Page du produit",
+  "Project": "Projet",
+  "Quantity": "Quantité",
+  "realistic": "réalistes",
+  "Received": "Reçu",
+  "Reference": "Référence",
+  "revolute": "pivot",
+  "Right": "Droite",
+  "Role": "Rôle",
+  "screw": "vis",
+  "Section": "Coupe",
+  "See in 3D": "Voir en 3D",
+  "See in the list": "Voir dans la liste",
+  "See in the table": "Voir dans le tableau",
+  "See in the table of wires": "Voir dans le tableau des fils",
+  "See the assembly": "Voir l'assemblage",
+  "See the workshop": "Voir l'atelier",
+  "See this model": "Voir ce modèle",
+  "See-through": "Transparent",
+  "set by hand": "réglage à la main",
+  "Show all": "Tout réafficher",
+  "Show {0}": "Afficher {0}",
+  "Signals": "Signaux",
+  "Simple shape": "Forme simple",
+  "Size": "Section",
+  "slider": "glissière",
+  "Slider of {0}": "Curseur de {0}",
+  "Step {0}": "Étape {0}",
+  "Still waiting: the conversation that made this model is closed or busy, or the model is long to compute.": "Toujours en attente : la conversation qui a fait ce modèle est fermée ou occupée, ou le modèle est long à recalculer.",
+  "Stop {0}": "Arrêter {0}",
+  "Supplier": "Fournisseur",
+  "Surroundings": "Décor",
+  "This browser has no WebGL 2: the 3D view cannot be shown.": "Ce navigateur n'a pas WebGL 2 : la vue 3D ne peut pas s'afficher.",
+  "Through the parts": "À travers les pièces",
+  "To": "Vers",
+  "to buy": "à acheter",
+  "To buy": "À acheter",
+  "to make": "à fabriquer",
+  "To make": "À fabriquer",
+  "Top": "Dessus",
+  "Total": "Total",
+  "Turn": "Tourner",
+  "Type": "Type",
+  "Unfold the list": "Déplier la liste",
+  "Value refused, nothing changed.": "Valeur refusée, rien n'a changé.",
+  "Waiting for a part.": "En attente d'une pièce.",
+  "waiting…": "en attente…",
+  "What is around the object: table, track…": "Ce qui est autour de l'objet : table, piste…",
+  "Where wires are not allowed": "Là où des fils n'ont pas le droit de passer",
+  "Wire {0}": "Fil {0}",
+  "Wires": "Fils",
+  "Wiring": "Câblage",
+  "Wiring diagram": "Schéma de câblage",
+  "{0} instance": "{0} exemplaire",
+  "{0} instances": "{0} exemplaires",
+  "{0} of {1}": "{0} sur {1}",
+  "{0} wire": "{0} fil",
+  "{0} wires": "{0} fils",
+  "{0}, part {1}": "{0} de {1}",
+  " · kept in this browser: the conversation is closed": " · gardé dans ce navigateur : la conversation est fermée",
+  " ● changed": " ● modifié"
+} };
+const LANG = (() => { let l = null; try { l = localStorage.getItem("lang"); } catch (e) { /* the browser's */ } return l === "en" || WORDS[l] ? l : (navigator.languages || [navigator.language]).map((x) => x.slice(0, 2)).find((x) => x === "en" || WORDS[x]) || "en"; })(), LOCALE = LANG === "en" ? undefined : LANG;
+const tx = (text, ...v) => ((WORDS[LANG] || {})[text] ?? text).replace(/\{(\d)\}/g, (_, i) => v[i]), many = (n, one, more, ...v) => tx(n > 1 ? more : one, n, ...v);
+document.documentElement.lang = LANG;
+{ const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.nodeType === 3) { const s = n.data.trim(); if (s && n.parentNode.tagName !== "SCRIPT" && n.parentNode.parentNode.id !== "lang") n.data = n.data.replace(s, () => tx(s)); } else for (const a of ["title", "aria-label"]) if (n.hasAttribute(a)) n.setAttribute(a, tx(n.getAttribute(a))); }
+const $ = (id) => document.getElementById(id), canvas = $("c");
+$("lang").value = LANG; $("lang").onchange = () => { try { localStorage.setItem("lang", $("lang").value); } catch (e) { return; } location.reload(); };
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+const COLORS = [[.55,.68,.80],[.87,.66,.42],[.56,.74,.56],[.80,.58,.66],[.66,.62,.82],[.80,.76,.45],[.45,.73,.73],[.72,.65,.58]];
+if (!gl) { $("msg").textContent = tx("This browser has no WebGL 2: the 3D view cannot be shown."); throw new Error("no webgl2"); }
+
+// ---- small matrix helpers (column-major) ----
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], add = (a, b, k = 1) => [a[0]+k*b[0], a[1]+k*b[1], a[2]+k*b[2]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c*4+r] += a[k*4+r] * b[c*4+k]; return o; };
+
+// ---- shaders ----
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const o = gl.createShader(t); gl.shaderSource(o, "#version 300 es\nprecision highp float;\nprecision highp int;\n" + s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    gl.attachShader(p, o);
+  }
+  gl.bindAttribLocation(p, 0, "pos"); gl.bindAttribLocation(p, 1, "nrm"); gl.bindAttribLocation(p, 2, "ent"); gl.bindAttribLocation(p, 3, "look");
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
+}
+const VS = `in vec3 pos; in vec3 nrm; in uint ent; in vec4 look; uniform mat4 mvp; uniform mat4 at; uniform float bias; uniform vec3 eye; out vec3 n; out vec3 w; flat out uint e; flat out vec4 lk;
+void main() { lk = look; n = mat3(at) * nrm; w = (at * vec4(pos, 1.)).xyz; e = ent; gl_Position = mvp * vec4(mix(w, eye, bias), 1.); }`; // lines: a little closer to the eye, same place on screen
+const CLIP = `in vec3 w; flat in uint e; uniform vec4 clip; void cut() { if (dot(w, clip.xyz) > clip.w) discard; }`;
+const shaded = program(VS, CLIP + `in vec3 n; uniform vec3 eye; uniform vec3 up; uniform vec3 color; uniform float alpha; uniform int hot; uniform int flatc; uniform int real; uniform int finish; flat in vec4 lk; out vec4 o;
+void main() { cut(); if (flatc == 1) { bool h = int(e) == hot; o = vec4(h ? vec3(.85,0.,.45) : color, 1.); return; }
+  vec3 v = normalize(eye - w), m = normalize(n); if (dot(m, v) < 0.) m = -m;
+  vec3 l = normalize(v + .5 * up); float d = .38 + .62 * max(dot(m, l), 0.);
+  vec3 base = color; int f = finish, own = int(lk.a * 255. + .5);
+  if (real == 1 && own > 0) { base = lk.rgb; f = own; } // a face with its own colour
+  vec3 c = gl_FrontFacing ? base : base * .55 + vec3(.25,.08,.05);
+  if (int(e) == hot) c = mix(c, vec3(1.,.15,.6), .65);
+  if (real == 0) { o = vec4(c * d + .06 * pow(max(dot(m, v), 0.), 30.), alpha); return; }
+  vec3 key = normalize(v + .7 * up + .5 * cross(up, v)), hv = normalize(key + v), r = reflect(-v, m); // 1 matte, 2 satin, 3 glossy, 4 metal
+  float lit = .42 + .18 * dot(m, up) + .5 * max(dot(m, key), 0.), s = max(dot(m, hv), 0.), rim = pow(1. - max(dot(m, v), 0.), 4.);
+  if (f == 4) { float sky = smoothstep(-.35, .75, dot(r, up)); c = c * (.45 + .6 * sky) * (.75 + .35 * lit) + .35 * pow(s, 24.); }
+  else c = c * lit + (f == 1 ? 0. : f == 2 ? .10 * pow(s, 18.) + .04 * rim : .35 * pow(s, 70.) + .14 * rim);
+  o = vec4(c, alpha); }`);
+gl.vertexAttrib4f(3, 0, 0, 0, 0); // without its own colours, a part takes the uniform
+const FINISH = { matte: 1, satin: 2, glossy: 3, metal: 4 }, rgb = (l) => [1, 3, 5].map((i) => parseInt(l.color.slice(i, i + 2), 16) / 255);
+const ids = program(VS, CLIP + `uniform uint base; out vec4 o;
+void main() { cut(); uint i = base + e; o = vec4(float(i & 255u), float((i >> 8) & 255u), float((i >> 16) & 255u), 255.) / 255.; }`);
+
+// ---- model ----
+// `parts` holds the meshes, `model` what is drawn: the parts in the workshop, or the instances in the assembly.
+const HERE = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+let parts = [], assembled = false, model = [], meta = {}, hidden = new Set(), box = null, hot = null, sticky = null;
+const bytes = (s) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+function vao(pos, ent, nrm, idx, look) {
+  const v = gl.createVertexArray(), bufs = []; gl.bindVertexArray(v);
+  const put = (target, data) => { const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); };
+  put(gl.ARRAY_BUFFER, pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  if (nrm) { put(gl.ARRAY_BUFFER, nrm); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+  put(gl.ARRAY_BUFFER, ent); gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 1, gl.UNSIGNED_INT, 0, 0);
+  if (look) { put(gl.ARRAY_BUFFER, look); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 0, 0); }
+  if (idx) put(gl.ELEMENT_ARRAY_BUFFER, idx);
+  gl.bindVertexArray(null); return { v, bufs };
+}
+function load(m) {
+  for (const p of parts) for (const g of [p.tri, p.lin]) { g.bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(g.v); }
+  const first = !model.length || meta.session !== m.session;
+  const had = !first && (meta.instances || []).length, has = (m.instances || []).length;
+  if (!has) assembled = false; else if (!had) assembled = true;
+  parts = m.parts.map((p, i) => {
+    const idx = new Uint32Array(bytes(p.idx)), eid = new Uint32Array(bytes(p.eid));
+    const pos = new Float32Array(bytes(p.pos)), fid = new Uint32Array(bytes(p.fid));
+    const looks = m.looks && m.looks.parts ? m.looks : null, faces = (looks && looks.faces[p.name]) || null; let own = null;
+    if (faces) { const of = {}; for (const [f, l] of Object.entries(faces)) of[f] = [...rgb(l).map((x) => Math.round(x * 255)), FINISH[l.finish] || 2];
+      own = new Uint8Array(4 * fid.length); fid.forEach((f, k) => { if (of[f]) own.set(of[f], 4 * k); }); }
+    const q = { name: p.name, of: p.of, pos, idx, faces: p.faces, edges: p.edges, bbox: p.bbox, volume: p.volume, color: COLORS[i % COLORS.length], look: looks && looks.parts[p.name], own: !!faces, nTri: idx.length, nLin: eid.length,
+      tri: vao(pos, fid, new Float32Array(bytes(p.nrm)), idx, own), lin: vao(new Float32Array(bytes(p.seg)), eid), at: HERE };
+    return q;
+  });
+  stop(false); meta = m; pose = {}; said = ""; clearTimeout(waiting); recall();
+  joints = {}; for (const i of meta.nodes || (meta.instances || []).map((i) => ({ ...i, on: null }))) joints[i.name] = i; // older servers send no tree
+  for (const j of Object.values(joints)) { const all = Object.entries(j.free || {}); j.led = all.filter(([, f]) => f.formula || f.found); j.found = Object.fromEntries(all.filter(([, f]) => f.found).map(([k, f]) => [k, f.value])); j.free = Object.fromEntries(all.filter(([, f]) => !f.formula && !f.found)); } // set by a parameter, a loop: not moved by hand
+  linked = (meta.linked || []).filter((l) => (joints[l.name] || { free: {} }).free[l.motion]);
+  for (const l of linked) if (!l.whole) joints[l.name].free[l.motion].limits = [l.at[0], l.at[l.at.length - 1]]; // as far as the loop allows
+  hits = new Set((meta.collisions || []).flat());
+  if (hits.size) said = tx("It touches: {0}", meta.collisions.map((c) => c.join(tx(" and "))).join(", "));
+  show(first);
+}
+function placedBox(b, m) { // box of the turned box
+  const min = [1e9,1e9,1e9], max = [-1e9,-1e9,-1e9];
+  for (let i = 0; i < 8; i++) { const c = [0, 1, 2].map((k) => (i >> k & 1 ? b.max : b.min)[k]);
+    for (let k = 0; k < 3; k++) { const v = m[k]*c[0] + m[4+k]*c[1] + m[8+k]*c[2] + m[12+k]; min[k] = Math.min(min[k], v); max[k] = Math.max(max[k], v); } }
+  return { min, max };
+}
+function show(refit) {
+  let base = 1; hot = null;
+  const around = new Set(meta.surroundings || []), placed = !assembled ? parts.filter((p) => !p.of).map((p) => ({ ...p, around: around.has(p.name) })) // variants are only in the assembly
+    : meta.instances.flatMap((i) => { const p = parts.find((q) => q.name === i.part);
+    return p ? [{ ...p, look: ((meta.looks || {}).instances || {})[i.name] || p.look, name: i.name, part: i.part, around: around.has(i.of || i.part), at0: i.at, at: i.at, box0: p.bbox, bbox: placedBox(p.bbox, i.at) }] : []; });
+  model = placed.map((p) => { const q = { ...p, fBase: base, eBase: base + p.faces.length }; base += p.faces.length + p.edges.length; return q; });
+  $("scenery").hidden = !model.some((p) => p.around);
+  $("painted").hidden = !model.some((p) => p.look);
+  $("modes").hidden = !(meta.instances || []).length; $("mode").textContent = assembled ? tx("See the workshop") : tx("See the assembly");
+  if (sticky) { const p = model.find((q) => q.name === sticky.part); const k = p ? p[sticky.kind].indexOf(sticky.name) : -1; if (k < 0) pin(null); else hot = { p, kind: sticky.kind, k }; }
+  if (chosen && !joints[chosen]) chosen = null;
+  bounds();
+  $("msg").hidden = !!model.length;
+  if (refit && box) view("iso");
+  panel(); settings(); explain(); configs(); materials(); tables(); wiring(); tags(); place(); showCut(); refreshShown();
+}
+function bounds() {
+  const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
+  for (const p of model) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.bbox.min[k]); hi[k] = Math.max(hi[k], p.bbox.max[k]); }
+  box = model.length ? { lo, hi } : null;
+}
+
+// ---- what is shown: everything, one thing alone, or one thing with the rest faint ----
+// only: { mode: "alone" | "faint", names: [instances] or null, cord: key of a wire or null }. unseen: the wires hidden one by one.
+let only = null, unseen = new Set();
+const cordKey = (w) => w.from + ">" + w.to;
+const inFocus = (p) => !!only && !!only.names && only.names.some((n) => within(p.name, n));
+const shown = (p) => !hidden.has(p.name) && !(p.around && !$("around").checked && !inFocus(p)) && !(only && only.mode === "alone" && !inFocus(p));
+const cordShown = (w) => !unseen.has(cordKey(w)) && !(only && only.mode === "alone" && only.cord !== cordKey(w));
+const carried = (name) => Object.keys(joints).filter((n) => { for (let on = joints[n].on; on; on = joints[on].on) if (on === name) return true; return false; });
+function refreshShown() { // after a change of what is shown
+  if (only && only.names && !only.names.some((n) => model.some((p) => within(p.name, n)))) only = null;
+  if (only && only.cord && !cordsDrawn().some((w) => cordKey(w) === only.cord)) only = null;
+  $("back").hidden = !only && !model.some((p) => hidden.has(p.name)) && !cordsDrawn().some((w) => unseen.has(cordKey(w)));
+  for (const el of document.querySelectorAll("#parts .node")) { const mine = model.filter((p) => within(p.name, el.dataset.name)); el.classList.toggle("off", mine.length > 0 && !mine.some(shown)); }
+  draw();
+}
+function showOnly(target, mode) { // again: back to everything
+  const next = { mode, names: target.names || null, cord: target.w ? cordKey(target.w) : null }, same = only && JSON.stringify(only) === JSON.stringify(next);
+  lit = null; only = same ? null : next;
+  if (!same) { if (target.w) { unseen.delete(next.cord); $("wires").checked = true; } else for (const p of model) if (inFocus(p)) hidden.delete(p.name); }
+  panel(); refreshShown();
+}
+function hide(target) {
+  if (target.w) { unseen.add(cordKey(target.w)); if (only && only.cord === cordKey(target.w)) only = null; } else { for (const p of model) if (target.names.some((n) => within(p.name, n))) hidden.add(p.name); if (only && only.names && only.names.some((n) => target.names.includes(n))) only = null; }
+  pin(null); panel(); refreshShown();
+}
+function showAll() { only = null; lit = null; hidden.clear(); unseen.clear(); panel(); refreshShown(); }
+const selected = () => cord !== null ? { w: cordsDrawn().find((w) => w.n === cord) } : chosen ? { names: [chosen] } : sticky ? { names: [sticky.part] } : null;
+const nameOf = (target) => target.w ? sayCord(target.w) : target.names[0];
+const ACTS = [[tx("Isolate"), "I", (t) => showOnly(t, "alone")], [tx("Fade the rest"), "T", (t) => showOnly(t, "faint")], [tx("Hide"), "C", hide]];
+function acts(target) { const row = make("div", "acts"); for (const [text, key, run] of ACTS) { const b = make("button", "", text); b.title = tx("Key {0}", key); b.onclick = () => run(target); row.append(b); } return row; }
+let from = null, asked = null; // what had the focus before the menu, what the menu is about
+function menu(x, y, targets) {
+  const el = $("menu"), item = (text, key, run) => { const b = make("button", "", text); b.setAttribute("role", "menuitem"); if (key) b.append(make("kbd", "", key)); b.onclick = () => { closeMenu(); run(); }; el.append(b); };
+  from = document.activeElement; asked = targets[0] || null; el.replaceChildren(); $("tip").style.display = "none";
+  targets.forEach((t, i) => {
+    if (i) el.append(make("hr")); el.append(make("div", "soft", nameOf(t)));
+    for (const [text, key, run] of ACTS) item(text, i ? "" : key, () => run(t));
+    const more = t.names ? carried(t.names[0]) : []; if (more.length && assembled) item(tx("Isolate with what is mounted on it ({0})", more.length), "", () => showOnly({ names: [t.names[0], ...more] }, "alone"));
+    if (t.w) item(tx("See in the table of wires"), "", () => showCord(t.w));
+  });
+  if (targets.length) el.append(make("hr")); item(tx("Show all"), "R", showAll);
+  el.hidden = false; el.style.left = Math.max(4, Math.min(x, innerWidth - el.offsetWidth - 4)) + "px"; el.style.top = Math.max(4, Math.min(y, innerHeight - el.offsetHeight - 4)) + "px"; el.querySelector("button").focus({ focusVisible: false });
+}
+function closeMenu() { if ($("menu").hidden) return; $("menu").hidden = true; if (from && from.isConnected) from.focus({ focusVisible: false }); }
+$("back").onclick = showAll;
+addEventListener("pointerdown", (e) => { if (!$("menu").contains(e.target)) closeMenu(); }, true);
+addEventListener("keydown", (e) => {
+  const el = $("menu");
+  if (!el.hidden) { const all = [...el.querySelectorAll("button")], k = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (e.key === "Escape") { e.stopImmediatePropagation(); closeMenu(); return; }
+    if (k) { e.preventDefault(); all[(all.indexOf(document.activeElement) + k + all.length) % all.length].focus(); return; } }
+  if (e.ctrlKey || e.metaKey || e.altKey || !$("wiring").hidden || !$("lists").hidden || /^(SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.target.tagName === "INPUT" && !/^(checkbox|range)$/.test(e.target.type))) return;
+  const key = e.key.toUpperCase(), act = ACTS.find((a) => a[1] === key), target = act && (el.hidden ? selected() : asked);
+  if (key === "R") { closeMenu(); showAll(); } else if (target) { closeMenu(); act[2](target); }
+});
+
+// ---- moving what the joints leave free ----
+// joints: {instance: its row}. pose: {instance: {angle: change in degrees, ...}}, not yet in the model of Claude.
+let joints = {}, pose = {}, hits = new Set(), said = "", waiting = 0, chosen = null, ctl = {};
+const shut = new Set(), UNIT = { angle: "°", offset: " mm", slide: " mm", across: " mm", turn_x: "°", turn_y: "°", turn_z: "°", x: " mm", y: " mm", z: " mm" };
+const turns = (k) => UNIT[k] === "°", WAY = { angle: tx("angle"), offset: tx("position"), slide: tx("position"), across: tx("across"), turn_x: tx("about X"), turn_y: tx("about Y"), turn_z: tx("about Z"), x: tx("along X"), y: tx("along Y"), z: tx("along Z") }, BRIEF = { angle: "↻", offset: "↕", slide: "1", across: "2", turn_x: "↻X", turn_y: "↻Y", turn_z: "↻Z", x: "X", y: "Y", z: "Z" };
+let linked = []; // motions that others follow (loops, gears): the values these take, by the kernel
+const times = (m, v) => [0, 1, 2].map((k) => m[k]*v[0] + m[4+k]*v[1] + m[8+k]*v[2] + m[12+k]);
+const back = (m, v) => { const d = [v[0]-m[12], v[1]-m[13], v[2]-m[14]]; return [0, 1, 2].map((k) => m[4*k]*d[0] + m[4*k+1]*d[1] + m[4*k+2]*d[2]); };
+function own(j, q) { // displacement of one joint, in the place it had when the model came
+  let m = HERE;
+  for (const k of Object.keys(j.along)) { // the outermost first
+    const v = (q || {})[k], d = j.along[k]; let o; if (!v) continue;
+    if (turns(k)) {
+      const a = v * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [x, y, z] = d, t = 1 - c;
+      o = [t*x*x+c, t*x*y+s*z, t*x*z-s*y, 0, t*x*y-s*z, t*y*y+c, t*y*z+s*x, 0, t*x*z+s*y, t*y*z-s*x, t*z*z+c, 0, 0, 0, 0, 1];
+      const e = times(o, j.center); for (let i = 0; i < 3; i++) o[12+i] = j.center[i] - e[i] + d[i] * v * (j.pitch || 0);
+    } else o = [1,0,0,0, 0,1,0,0, 0,0,1,0, d[0]*v, d[1]*v, d[2]*v, 1];
+    m = mul(m, o);
+  }
+  return m;
+}
+const moved = (name, q = pose) => { const j = joints[name], m = own(j, q[name]); return j.on ? mul(moved(j.on, q), m) : m; };
+function followed(q) { // the same pose, with what follows the motions that changed
+  const out = { ...q };
+  for (const l of linked) {
+    const by = (q[l.name] || {})[l.motion]; if (by === undefined) continue;
+    let v = joints[l.name].free[l.motion].value + by; const n = l.at.length - 1, lo = l.at[0], hi = l.at[n];
+    if (l.whole) v = lo + (((v - lo) % 360) + 360) % 360;
+    const x = Math.max(0, Math.min(n, (v - lo) / (hi - lo) * n)), i = Math.min(n - 1, Math.floor(x));
+    for (const [name, motions] of Object.entries(l.follow)) for (const [k, at] of Object.entries(motions))
+      out[name] = { ...out[name], [k]: at[i] + (at[i+1] - at[i]) * (x - i) - joints[name].found[k] };
+  }
+  return out;
+}
+const mover = (name) => { while (name && !Object.keys(joints[name].free || {}).length) { const l = linked.find((l) => l.follow[name]); if (l) return l.name; name = joints[name].on; } return name || null; };
+const kept = (j, k, v) => { const l = j.free[k].limits; return l ? Math.max(l[0], Math.min(l[1], v)) : v; };
+const valueOf = (name, k) => joints[name].free[k].value + ((pose[name] || {})[k] || 0);
+const within = (n, name) => n === name || n.startsWith(name + ":"); // 'unit_1:arm' is in 'unit_1'
+const hit = (n) => [...hits].some((h) => within(n, h));
+function setValue(name, k, v, touching = []) {
+  const j = joints[name]; setPose({ ...pose, [name]: { ...pose[name], [k]: kept(j, k, v) - j.free[k].value } }, touching);
+}
+function setPose(q, touching = []) {
+  pose = followed(q);
+  for (const p of model) { p.at = mul(moved(p.name), p.at0); p.bbox = placedBox(p.box0, p.at); }
+  bounds(); hits = new Set(touching); showValues(); showCut(); draw();
+}
+const turnOf = (v) => ((v + 180) % 360 + 360) % 360 - 180;
+const shownValue = (name, k) => { const v = valueOf(name, k); return +(turns(k) && !joints[name].free[k].limits ? turnOf(v) : v).toFixed(2); };
+const ledText = (j) => j.led.map(([k, f]) => `${WAY[k]} ${+(f.value + (f.found && (pose[j.name] || {})[k] || 0)).toFixed(2)}${UNIT[k]}${f.found ? tx(" (follows)") : " = " + f.formula}`).join(", ");
+function showValues() {
+  for (const el of document.querySelectorAll("#parts .led")) el.textContent = ledText(joints[el.dataset.name]);
+  for (const [name, c] of Object.entries(ctl)) for (const [k, { range, num }] of Object.entries(c)) { const v = shownValue(name, k); range.value = v; if (document.activeElement !== num) num.value = v; }
+  tell(); showConfig();
+  for (const el of document.querySelectorAll("#parts .node")) { el.classList.toggle("on", el.dataset.name === chosen); el.classList.toggle("hit", hit(el.dataset.name)); }
+}
+function keep(name) { // the move goes into the model: Claude will know it
+  const values = {}; for (const k of Object.keys(pose[name] || {})) if (joints[name].free[k]) values[k] = shownValue(name, k);
+  if (Object.keys(values).length) return keepAll({ [name]: values });
+}
+async function keepAll(moves) {
+  const say = (t) => { said = t; showValues(); };
+  if (meta.pinned) return say(tx("Mock-up kept to compare: this move stays in the page."));
+  clearTimeout(waiting);
+  waiting = setTimeout(() => say(tx("Move shown here only: the conversation that made this model is closed or busy.")), 5000);
+  try {
+    const a = await fetch("/move", { method: "POST", headers: { "X-Ingeniforge": "1" }, body: JSON.stringify({ session: meta.session, moves }) });
+    if (!a.ok) throw new Error(a.status);
+  } catch (e) { clearTimeout(waiting); say(tx("Move shown here only: the 3D view is an old version, start it again.")); }
+}
+function project(v, m) { const w = m[3]*v[0] + m[7]*v[1] + m[11]*v[2] + m[15], c = times(m, v); return [(c[0]/w*.5+.5) * canvas.clientWidth, (.5-c[1]/w*.5) * canvas.clientHeight]; }
+function hitPoint(p, x, y) { // where the mouse touches the piece
+  const { d, right, up, eye } = frame(), t = Math.tan(FOV / 2), H = canvas.clientHeight, W = canvas.clientWidth;
+  const ray = add(add(d.map((c) => -c), right, (2*x/W-1) * t * W/H), up, (1-2*y/H) * t);
+  const o = back(p.at, eye), e = back(p.at, add(eye, ray)), r = sub(e, o); let best = Infinity;
+  for (let i = 0; i < p.idx.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => { const n = 3 * p.idx[i+k]; return [p.pos[n], p.pos[n+1], p.pos[n+2]]; });
+    const u = sub(b, a), v = sub(c, a), h = cross(r, v), det = dot(u, h); if (Math.abs(det) < 1e-12) continue;
+    const s = sub(o, a), U = dot(s, h) / det; if (U < 0 || U > 1) continue;
+    const q = cross(s, u), V = dot(r, q) / det; if (V < 0 || U + V > 1) continue;
+    const T = dot(v, q) / det; if (T > 0 && T < best) best = T;
+  }
+  if (best === Infinity) best = dot(sub([0, 1, 2].map((k) => (p.bbox.min[k] + p.bbox.max[k]) / 2), eye), d) / dot(ray, d); // an edge, just beside the faces
+  return add(eye, ray, best);
+}
+function grab(x, y) {
+  const h = assembled && pickAt(x, y), name = h && h.p && mover(h.p.name); if (!name) return null;
+  if (playing) { stop(); return grab(x, y); } // back where it was: the piece may not be under the mouse any more
+  going = null; return { name, keys: easy(name), inst: h.p.name, point: back(moved(h.p.name), hitPoint(h.p, x, y)) };
+}
+const easy = (name) => { const all = Object.keys(joints[name].free), slides = all.filter((k) => !turns(k)); return all.length < 3 ? all : (slides.length ? slides : all).slice(0, 2); }; // what follows the mouse: the rest has handles and cursors
+function pull(g, x, y) { // the values that bring the grabbed point under the mouse, or the nearest
+  const { mvp } = matrix(), keys = g.keys, j = joints[g.name];
+  const at = (q) => project(times(moved(g.inst, followed({ ...pose, [g.name]: q })), g.point), mvp);
+  let q = { ...pose[g.name] }; for (const k of keys) q[k] = q[k] || 0;
+  for (let n = 0; n < 6; n++) {
+    const now = at(q), r = [x - now[0], y - now[1]], J = keys.map((k) => { const p = at({ ...q, [k]: q[k] + .01 }); return [(p[0]-now[0]) * 100, (p[1]-now[1]) * 100]; });
+    const A = J.map((a) => J.map((b) => a[0]*b[0] + a[1]*b[1])), g2 = J.map((a) => a[0]*r[0] + a[1]*r[1]); // damped least squares
+    A.forEach((row, i) => { row[i] = row[i] * 1.001 + .02; });
+    const s = keys.length === 1 ? [g2[0] / A[0][0]] : (() => { const D = A[0][0]*A[1][1] - A[0][1]*A[1][0]; return [(g2[0]*A[1][1] - g2[1]*A[0][1]) / D, (A[0][0]*g2[1] - A[1][0]*g2[0]) / D]; })();
+    keys.forEach((k, i) => { const step = turns(k) ? Math.max(-15, Math.min(15, s[i])) : s[i]; q[k] = kept(j, k, j.free[k].value + q[k] + step) - j.free[k].value; });
+  }
+  pose[g.name] = q; setValue(g.name, keys[0], j.free[keys[0]].value + q[keys[0]]);
+}
+
+// ---- handles of the instance chosen, if its joint leaves several motions: arrows and rings ----
+const AXIS = { x: 0, slide: 0, turn_x: 0, y: 1, across: 1, turn_y: 1, z: 2, offset: 2, angle: 2, turn_z: 2 }, INK = ["#c81e1e", "#13843a", "#2350d0"];
+const svgOf = (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
+let held = null;
+function handles() {
+  const el = $("handles"), name = assembled && chosen && !playing ? mover(chosen) : null, j = name && joints[name], free = j ? Object.keys(j.free) : [], mine = free.length > 1 ? model.filter((p) => within(p.name, name) && shown(p)) : [];
+  if (!mine.length) { el.replaceChildren(); return; }
+  const { mvp } = matrix(), size = cam.dist * .13, lo = [0, 1, 2].map((k) => Math.min(...mine.map((p) => p.bbox.min[k]))), hi = [0, 1, 2].map((k) => Math.max(...mine.map((p) => p.bbox.max[k]))), mid = lo.map((v, k) => (v + hi[k]) / 2);
+  let m = j.on ? moved(j.on) : HERE; const all = [];
+  for (const k of Object.keys(j.along)) {
+    const c = times(m, j.center || [0, 0, 0]), o = times(m, [0, 0, 0]), d = sub(times(m, j.along[k]), o), ink = INK[AXIS[k]];
+    m = mul(m, own({ ...j, along: { [k]: j.along[k] } }, pose[name])); if (!j.free[k]) continue;
+    let line; if (turns(k)) { const u0 = Math.abs(d[2]) < .9 ? cross(d, [0, 0, 1]) : cross(d, [1, 0, 0]), l = Math.hypot(...u0), u = u0.map((x) => x / l), v = cross(d, u); line = Array.from({ length: 49 }, (_, i) => add(add(c, u, .75 * size * Math.cos(i * Math.PI / 24)), v, .75 * size * Math.sin(i * Math.PI / 24))); }
+    else line = [mid, add(mid, d, size)];
+    const xy = line.map((p) => project(p, mvp)), pts = xy.map((p) => p.map((x) => x.toFixed(1)).join(",")).join(" "), g = svgOf("g", {}), tip = svgOf("title", {}); tip.textContent = `${turns(k) ? tx("Turn") : tx("Move")} ${WAY[k]}`;
+    g.append(tip, svgOf("polyline", { points: pts, class: "grip" }), svgOf("polyline", { points: pts, stroke: ink }));
+    if (!turns(k)) { const [a, b] = xy, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 8) continue; const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; g.append(svgOf("polygon", { points: `${b[0] + 11 * ux},${b[1] + 11 * uy} ${b[0] - 6 * uy},${b[1] + 6 * ux} ${b[0] + 6 * uy},${b[1] - 6 * ux}`, fill: ink })); }
+    g.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); e.stopPropagation(); closeMenu(); going = null; let n = line.length - 1; if (turns(k)) xy.forEach((p, i) => { if (Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < Math.hypot(xy[n][0] - e.clientX, xy[n][1] - e.clientY)) n = i; });
+      held = { name, keys: [k], inst: name, point: back(moved(name), line[n]), dx: xy[n][0] - e.clientX, dy: xy[n][1] - e.clientY }; drag = { grab: held, moved: 0 }; };
+    all.push(g);
+  }
+  el.replaceChildren(...all);
+}
+addEventListener("pointermove", (e) => { if (held) { drag.moved = 9; pull(held, e.clientX + held.dx, e.clientY + held.dy); } });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => { if (!held) return; const g = held, was = drag && drag.moved; held = drag = null; if (was) keep(g.name); });
+
+// ---- configurations: positions of the whole assembly, kept under a name ----
+let going = null, shutConfigs = wasFolded("configs", false);
+const reached = (c) => { let some = false; for (const [n, v] of Object.entries(c.values)) for (const [k, x] of Object.entries(v)) { const f = joints[n] && joints[n].free[k]; if (!f) continue; some = true; const d = valueOf(n, k) - x; if (Math.abs(turns(k) && !f.limits ? turnOf(d) : d) > .01) return false; } return some; };
+function configs() {
+  const el = $("configs"), list = meta.configurations || [], can = assembled && Object.values(joints).some((j) => Object.keys(j.free || {}).length); el.hidden = !assembled || !(list.length || can); if (el.hidden) return; el.replaceChildren();
+  const head = make("button", "head", `${shutConfigs ? "▸" : "▾"} Configurations (${list.length})`); head.setAttribute("aria-expanded", !shutConfigs); head.onclick = () => { shutConfigs = keepFold("configs", !shutConfigs); configs(); }; el.append(head); if (shutConfigs) return;
+  for (const c of list) {
+    const row = make("div", "cfg"), b = make("button", "", c.name), x = make("button", "", "✕"); row.dataset.name = c.name; if (c.text) b.append(make("small", "", c.text)); b.onclick = () => goTo(c);
+    x.title = tx("Delete this configuration"); x.setAttribute("aria-label", tx("Delete {0}", c.name)); x.onclick = () => { if (x.textContent === "✕") { x.textContent = tx("Delete?"); setTimeout(() => { x.textContent = "✕"; }, 3000); } else askConfig({ remove: c.name }); };
+    row.append(b); if (!meta.pinned) row.append(x); el.append(row);
+  }
+  if (!meta.pinned) { const row = make("div", "cfg"), name = document.createElement("input"), b = make("button", "", tx("Keep")); name.placeholder = tx("Keep this position as…"); name.maxLength = 40; name.setAttribute("aria-label", tx("Name of the configuration"));
+    const save = () => { const v = name.value.trim().replace(/\s+/g, " "); if (v) askConfig({ save: v }); else name.focus(); }; b.onclick = save; name.onkeydown = (e) => { if (e.key === "Enter") save(); }; row.append(name, b); el.append(row); }
+  showConfig();
+}
+function showConfig() { const list = meta.configurations || []; for (const row of document.querySelectorAll("#configs .cfg[data-name]")) { const c = list.find((c) => c.name === row.dataset.name); row.classList.toggle("on", !!c && !going && reached(c)); } }
+async function askConfig(config) {
+  const say = (t) => { said = t; showValues(); }; clearTimeout(waiting); waiting = setTimeout(() => say(tx("Configuration not kept: the conversation that made this model is closed or busy.")), 5000);
+  try { const a = await fetch("/config", { method: "POST", headers: { "X-Ingeniforge": "1" }, body: JSON.stringify({ session: meta.session, config }) }); if (!a.ok) throw new Error(a.status); }
+  catch (e) { clearTimeout(waiting); say(tx("Configuration not kept: the 3D view is an old version, start it again.")); }
+}
+function goTo(c) { // everything moves together, then the model is told
+  stop(); const start = {}, way = {}, moves = {};
+  for (const [n, v] of Object.entries(c.values)) for (const [k, x] of Object.entries(v)) { const f = joints[n] && joints[n].free[k]; if (!f) continue; let d = x - valueOf(n, k); if (turns(k) && !f.limits) d = turnOf(d); if (Math.abs(d) < 1e-4) continue;
+    (start[n] = start[n] || {})[k] = (pose[n] || {})[k] || 0; (way[n] = way[n] || {})[k] = d; (moves[n] = moves[n] || {})[k] = x; }
+  if (!Object.keys(moves).length) { showConfig(); return; }
+  const me = going = {}, t0 = performance.now(), q0 = pose;
+  const step = () => {
+    if (going !== me) return; const t = Math.min(1, (performance.now() - t0) / 900), s = t * t * (3 - 2 * t), q = { ...q0 };
+    for (const n of Object.keys(way)) { q[n] = { ...q0[n] }; for (const k of Object.keys(way[n])) q[n][k] = start[n][k] + s * way[n][k]; }
+    setPose(q); if (t < 1) setTimeout(step, 16); else { going = null; showConfig(); keepAll(moves); }
+  };
+  said = ""; step();
+}
+
+// ---- playing a motion: back and forth between its stops; nothing is kept ----
+let playing = null; // { name, k, lo, hi, from, t0, zones: null until the kernel has checked }
+function reach(name, k) { const l = joints[name].free[k].limits; return l || (turns(k) ? [-180, 180] : null); }
+function play(name, k, way) {
+  if (playing && playing.name === name && playing.k === k) {
+    if (playing.way === way) return stop();
+    Object.assign(playing, { way, at: valueOf(name, k), t0: performance.now() }); return showPlay(); // turned back on the way
+  }
+  stop();
+  const [lo, hi] = reach(name, k), at = valueOf(name, k), p = playing = { name, k, way, lo, hi, at, from: at, t0: performance.now(), zones: null, key: Math.random().toString(36).slice(2) };
+  said = tx("Looking for collisions…"); showPlay(); tick(p); check(p);
+}
+function stop(restore = true) {
+  going = null;
+  if (!playing) return; const p = playing; playing = null; said = "";
+  if (restore) setValue(p.name, p.k, p.from); showPlay();
+}
+function tick(p) {
+  if (playing !== p) return;
+  const s = (performance.now() - p.t0) / 1000, mid = (p.lo + p.hi) / 2, half = (p.hi - p.lo) / 2; let v;
+  if (joints[p.name].free[p.k].limits) v = mid - half * Math.cos(Math.acos(Math.max(-1, Math.min(1, (mid - p.at) / half))) + p.way * s * .9);
+  else v = turnOf(p.at + p.way * s * 60); // a full turn in 6 s
+  setValue(p.name, p.k, v, (p.zones || []).filter((c) => c.where.some((z) => v >= z.from && v <= z.to)).flatMap((c) => c.instances));
+  setTimeout(() => tick(p), 30);
+}
+async function check(p) { // only the kernel knows: contact is not collision
+  if (meta.pinned) { said = tx("Mock-up kept to compare: collisions are not checked here."); return tell(); }
+  const post = { method: "POST", headers: { "X-Ingeniforge": "1" }, body: JSON.stringify({ session: meta.session, check: { instance: p.name, motion: p.k, range: [p.lo, p.hi], key: p.key } }) };
+  try {
+    const a = await fetch("/check", post); if (!a.ok) throw new Error(a.status);
+    for (let n = 0; n < 150 && playing === p; n++) {
+      await new Promise((ok) => setTimeout(ok, 200));
+      const r = await (await fetch("/checked?s=" + meta.session)).json(); if (r.key !== p.key) continue;
+      if (playing !== p) return;
+      p.zones = r.collisions; const u = UNIT[p.k];
+      said = !p.zones ? tx("Collisions not checked: the computation failed.") : p.zones.length ? p.zones.map((c) => tx("It touches: {0}", `${c.instances.join(tx(" and "))}, ${c.where.map((z) => tx("from {0} to {1}", z.from, z.to + u)).join(", ")}`)).join("; ") : tx("No collision along this motion.");
+      return;
+    }
+  } catch (e) { /* said below */ }
+  if (playing === p) said = tx("Collisions not checked: the conversation that made this model is closed or busy.");
+}
+function tell() { const e = $("said"); if (e) { e.textContent = said; e.classList.toggle("calm", /^(Recherche|Aucune)/.test(said)); } }
+function showPlay() {
+  for (const [name, c] of Object.entries(ctl)) for (const [k, { go }] of Object.entries(c)) for (const b of go) { const way = +b.dataset.way, on = !!playing && playing.name === name && playing.k === k && playing.way === way;
+    b.textContent = on ? "■" : way > 0 ? "▶" : "◀"; b.setAttribute("aria-label", on ? tx("Stop {0}", name) : tx("Play {0}, way {1}", name, way > 0 ? "+" : "−")); }
+  tell();
+}
+
+// ---- tree of the assembly: what carries what ----
+const JOINT = { fixed: tx("fixed"), revolute: tx("revolute"), slider: tx("slider"), cylindrical: tx("cylindrical"), planar: tx("planar"), ball: tx("ball"), screw: tx("screw"), free: tx("free") };
+function make(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function node(el, { name, text, about, color, shows, kids }) {
+  const row = make("div", "node"); row.dataset.name = name;
+  const tw = make("button", "tw", kids ? (shut.has(name) ? "▸" : "▾") : ""); tw.disabled = !kids; tw.setAttribute("aria-label", tx("Fold or unfold") + " " + text);
+  tw.onclick = () => { shut.has(name) ? shut.delete(name) : shut.add(name); panel(); };
+  const c = document.createElement("input"); c.type = "checkbox"; c.checked = shows.some((n) => !hidden.has(n)); c.setAttribute("aria-label", tx("Show {0}", text));
+  c.onchange = () => { for (const n of shows) c.checked ? hidden.delete(n) : hidden.add(n); panel(); refreshShown(); };
+  const n = make("button", "nm", text); n.onclick = () => { const on = chosen === name; pin(null); chosen = on ? null : name; showValues(); draw(); };
+  row.append(tw, c); if (color) { const i = make("i"); i.style.background = `rgb(${color.map((x) => x * 255).join(",")})`; row.append(i); }
+  row.append(n, make("span", "soft", about)); el.append(row);
+  if (name.trim()) { const dots = make("button", "dots", "⋯"); dots.title = tx("Isolate, hide…"); dots.setAttribute("aria-label", tx("Actions on {0}", text)); dots.onclick = (e) => { const b = dots.getBoundingClientRect(); menu(b.right, b.top, [{ names: [name] }]); };
+    row.append(dots); row.oncontextmenu = (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [{ names: [name] }]); }; }
+  if (!kids) return null;
+  const box = make("div", "kids"); box.hidden = shut.has(name); el.append(box); return box;
+}
+function tree(el) {
+  const names = Object.keys(joints), bodies = (n) => model.filter((p) => within(p.name, n)), out = new Set(names.filter((n) => { const b = bodies(n); return b.length > 0 && b.every((p) => p.around); }));
+  const under = (on) => names.filter((n) => (joints[n].on || null) === on && (on === null || out.has(n) === out.has(on)));
+  const roots = (around) => names.filter((n) => out.has(n) === around && (!joints[n].on || out.has(joints[n].on) !== around));
+  const branch = (parent, name) => { // what a group holds is under it, unless another part carries it
+    const j = joints[name], mine = model.filter((p) => within(p.name, name)), kids = under(name), free = Object.keys(j.free || {});
+    const inner = name.split(":").length > 1, about = j.group ? tx("group") + (inner ? "" : " " + j.group) : inner ? tx("part") : j.part;
+    const box = node(parent, { name, text: name.split(":").pop(), about: [about, JOINT[j.joint] || (inner ? "" : tx("placed"))].filter(Boolean).join(" · "), color: j.group || !mine[0] ? null : shade(mine[0]), shows: mine.map((p) => p.name), kids: kids.length > 0 });
+    if (free.length) { ctl[name] = {}; const row = make("div"); for (const k of free) row.append(slider(name, k)); box ? box.before(row) : parent.append(row); }
+    if ((j.led || []).length) { const row = make("div", "move soft led", ledText(j)); row.dataset.name = name; box ? box.before(row) : parent.append(row); }
+    for (const k of kids) branch(box, k);
+  };
+  const tops = names.filter((n) => !n.includes(":") && !out.has(n));
+  const top = node(el, { name: " ", text: tx("Assembly"), about: many(tops.length, "{0} instance", "{0} instances"), shows: model.filter((p) => !p.around).map((p) => p.name), kids: true });
+  top.previousSibling.querySelector(".nm").onclick = () => { pin(null); chosen = null; showValues(); draw(); };
+  for (const n of roots(false)) branch(top, n);
+  if (out.size) { const box = node(el, { name: "  ", text: tx("Surroundings"), about: tx("around the object"), shows: model.filter((p) => p.around).map((p) => p.name), kids: true }); for (const n of roots(true)) branch(box, n); }
+}
+function slider(name, k) {
+  const f = joints[name].free[k], room = Math.ceil(box ? Math.hypot(...sub(box.hi, box.lo)) : 100), v = f.value;
+  const [lo, hi] = f.limits || (turns(k) ? [-180, 180] : [Math.min(-room, v), Math.max(room, v)]);
+  const row = make("div", "move"), range = document.createElement("input"), num = document.createElement("input");
+  range.type = "range"; num.type = "number"; for (const i of [range, num]) { i.min = lo; i.max = hi; i.step = turns(k) ? 1 : .1; i.setAttribute("aria-label", tx("{0} for {1}", { angle: "Angle", offset: "Position", slide: "Position" }[k] || WAY[k], name)); }
+  num.step = "any"; range.step = "any";
+  const go = [-1, 1].map((way) => { const b = make("button", "", way > 0 ? "▶" : "◀"); b.dataset.way = way; b.onclick = () => play(name, k, way); b.disabled = !reach(name, k); b.setAttribute("aria-label", tx("Play {0}, way {1}", name, way > 0 ? "+" : "−"));
+    b.title = b.disabled ? tx("No limits: ask Claude to give some to play this motion") : tx("Play this way ({0}) without changing the model", way > 0 ? "+" : "−"); return b; });
+  range.oninput = () => { stop(); setValue(name, k, +range.value); }; range.onchange = () => keep(name);
+  num.onchange = () => { if (num.value !== "" && isFinite(+num.value)) { const v = +num.value; stop(); setValue(name, k, v); keep(name); } num.value = shownValue(name, k); };
+  ctl[name][k] = { range, num, go }; if (Object.keys(joints[name].free).length > 1) { const t = make("span", "soft", BRIEF[k]); t.title = WAY[k]; t.style.minWidth = "18px"; row.append(t); } row.append(range, num, make("span", "soft", UNIT[k].trim()), ...go); return row;
+}
+// Which panels are folded: kept from one visit to the next; in a narrow window, all at first.
+function wasFolded(id, first = innerWidth < 700) { try { const v = localStorage.getItem("fold-" + id); return v === null ? first : v === "1"; } catch (e) { return first; } }
+function keepFold(id, v) { try { localStorage.setItem("fold-" + id, v ? "1" : "0"); } catch (e) { /* only for this visit */ } return v; }
+// ---- parameters: those of the project, then those of each part ----
+let folded = wasFolded("params"), late = 0;
+function settings() {
+  const el = $("params"), all = Object.entries(meta.parameters || {}); clearTimeout(late); el.hidden = !all.length || !!meta.pinned; if (el.hidden) return;
+  const head = make("button", "head", (folded ? "▸ " : "▾ ") + tx("Parameters")); head.setAttribute("aria-expanded", !folded); head.onclick = () => { folded = keepFold("params", !folded); settings(); };
+  el.replaceChildren(head); const note = make("div"); note.id = "asked"; note.setAttribute("role", "status"); el.append(note);
+  if (meta.refused) { note.className = "bad"; note.textContent = tx("Value refused, nothing changed."); note.append(make("small", "", meta.refused)); }
+  if (folded) return;
+  const groups = {}; for (const [key, p] of all) { const [part, name] = key.includes(".") ? key.split(".") : ["", key]; (groups[part] = groups[part] || []).push([key, name, p]); }
+  for (const part of Object.keys(groups).sort()) {
+    el.append(make("div", "grp", part || tx("Project")));
+    for (const [key, name, p] of groups[part]) {
+      const row = make("div", "val"), unit = { mm: "mm", deg: "°" }[p.unit] || "", v = +(+p.value).toFixed(4); row.title = p.about || ""; row.append(make("span", "", name));
+      if (p.formula) { row.append(make("span", "led", `${v} ${unit} = ${p.formula}`)); el.append(row); continue; }
+      const num = document.createElement("input"); num.type = "number"; num.step = p.unit === "count" ? 1 : "any"; num.value = v; num.setAttribute("aria-label", part ? tx("{0}, part {1}", name, part) : name);
+      const ends = p.min != null && p.max != null; let range;
+      if (p.min != null) num.min = p.min; if (p.max != null) num.max = p.max;
+      if (ends) { range = document.createElement("input"); range.type = "range"; range.min = p.min; range.max = p.max; range.step = p.unit === "count" ? 1 : "any"; range.value = v; range.setAttribute("aria-label", tx("Slider of {0}", name));
+        range.oninput = () => { num.value = p.unit === "count" ? range.value : +(+range.value).toFixed(1); }; range.onchange = () => choose(key, +num.value); row.append(range); } // rebuilt when released
+      num.onchange = () => { if (num.value !== "" && isFinite(+num.value)) choose(key, +num.value); else num.value = v; };
+      row.append(num, make("span", "soft", unit)); el.append(row);
+    }
+  }
+}
+async function choose(key, value) {
+  const say = (t, bad) => { const n = $("asked"); if (n) { n.textContent = t; n.className = bad ? "bad" : ""; } };
+  say(tx("Computing…")); clearTimeout(late);
+  late = setTimeout(() => say(tx("Still waiting: the conversation that made this model is closed or busy, or the model is long to compute."), true), 15000);
+  try {
+    const a = await fetch("/set", { method: "POST", headers: { "X-Ingeniforge": "1" }, body: JSON.stringify({ session: meta.session, set: { [key]: value } }) });
+    if (!a.ok) throw new Error(a.status);
+  } catch (e) { clearTimeout(late); say(tx("It cannot be set: the 3D view is stopped or an old version."), true); }
+}
+let shutParts = wasFolded("parts");
+function panel() {
+  ctl = {}; $("parts").classList.toggle("tree", assembled);
+  const el = $("parts"); el.hidden = !model.length && !meta.waiting; el.replaceChildren();
+  const head = make("button", "fold", `${shutParts ? "▸" : "▾"} ${tx("Parts")} (${model.length})`); head.title = shutParts ? tx("Unfold the list") : tx("Fold the list"); head.setAttribute("aria-expanded", !shutParts);
+  head.onclick = () => { stop(); shutParts = keepFold("parts", !shutParts); panel(); draw(); }; el.append(head); // an animation could not be stopped from a folded list
+  if (!shutParts) el.append(make("div", "soft", `${tx("Step {0}", meta.step)}${meta.tool ? " · " + tx(meta.tool) : ""} · ${meta.time}`));
+  if (meta.waiting) { const b = document.createElement("div"); b.className = "bar"; b.textContent = many(meta.waiting, "Insertion bar after step {1}: {0} step waiting", "Insertion bar after step {1}: {0} steps waiting", meta.step); el.append(b); }
+  if (assembled && !shutParts) { const t = document.createElement("div"); t.className = "soft"; const n = {}; for (const p of model) if (!p.around) n[p.part] = (n[p.part] || 0) + 1;
+    t.textContent = Object.entries(n).map(([k, v]) => `${v} × ${k}`).join(", "); el.append(t); }
+  const note = make("div"); note.id = "said"; note.setAttribute("role", "status"); el.append(note);
+  if (shutParts) { tell(); return; }
+  if (assembled) { tree(el); showValues(); showPlay(); return; }
+  for (const p of model) {
+    const row = document.createElement("label"); row.className = "row"; row.oncontextmenu = (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [{ names: [p.name] }]); };
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = !hidden.has(p.name);
+    c.onchange = () => { c.checked ? hidden.delete(p.name) : hidden.add(p.name); refreshShown(); };
+    const sw = document.createElement("i"); sw.style.background = `rgb(${shade(p).map((x) => x * 255).join(",")})`;
+    const n = document.createElement("span"); n.textContent = p.name;
+    const s = document.createElement("span"); s.className = "soft"; s.textContent = p.bbox.size.map((x) => +x.toFixed(2)).join(" × ") + " mm";
+    row.append(c, sw, n, s); el.append(row);
+  }
+}
+
+// ---- camera: orbit around `target`, Z up ----
+const cam = { yaw: 0, pitch: 0, dist: 200, target: [0, 0, 0] }, FOV = 30 * Math.PI / 180;
+const VIEWS = { iso: [-Math.PI / 4, .6155], top: [-Math.PI / 2, Math.PI / 2], front: [-Math.PI / 2, 0], right: [0, 0] };
+function frame() {
+  const { yaw, pitch } = cam, d = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
+  const right = [-Math.sin(yaw), Math.cos(yaw), 0];
+  return { d, right, up: cross(d, right), eye: add(cam.target, d, cam.dist) };
+}
+function fit() {
+  if (!box) return; let see = box; const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], put = (p) => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } };
+  const mine = model.filter(shown), made = mine.filter((p) => !p.around); for (const p of made.length ? made : mine) { put(p.bbox.min); put(p.bbox.max); } // the object fills the view, not its table
+  if (only && only.cord) for (const w of cordsDrawn()) if (cordKey(w) === only.cord) hung(w).pts.forEach(put);
+  if (hi[0] >= lo[0]) see = { lo, hi };
+  cam.target = [0, 1, 2].map((k) => (see.lo[k] + see.hi[k]) / 2);
+  const r = Math.hypot(...sub(see.hi, see.lo)) / 2, a = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+  cam.dist = 1.15 * Math.max(r, .01) / Math.sin(Math.atan(Math.tan(FOV / 2) * Math.min(a, 1))); draw();
+}
+function view(v) { [cam.yaw, cam.pitch] = VIEWS[v]; fit(); }
+function matrix() {
+  const { d, right, up, eye } = frame(), a = canvas.width / canvas.height, f = 1 / Math.tan(FOV / 2);
+  let near = 1e9, far = 1; // as tight as the model allows, for depth precision
+  if (box) for (let i = 0; i < 8; i++) { const z = dot(sub(eye, [0, 1, 2].map((k) => (i >> k & 1 ? box.hi : box.lo)[k])), d); near = Math.min(near, z); far = Math.max(far, z); }
+  far *= 1.02; near = Math.max(near * .98, far / 2000);
+  const V = new Float32Array([right[0],up[0],d[0],0, right[1],up[1],d[1],0, right[2],up[2],d[2],0, -dot(right,eye),-dot(up,eye),-dot(d,eye),1]);
+  const P = new Float32Array([f/a,0,0,0, 0,f,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0]);
+  return { mvp: mul(P, V), eye, up };
+}
+
+// ---- what the model is: explanations, list of materials, labels ----
+// `sel` is the line open in the list, `lit` the one shown alone in the view (the rest is faint).
+let sel = null, lit = null, shutInfo = wasFolded("info", false), shutMats = wasFolded("mats");
+const STATUS = { make: tx("to make"), buy: tx("to buy"), have: tx("already there") };
+const base = (p) => p.of || p.part || p.name, rowOf = (p) => (meta.materials || []).find((r) => r.parts.includes(base(p)));
+const isLit = (p) => { const r = rowOf(p); return !!r && r.key === lit; };
+const money = (v, c) => { try { return new Intl.NumberFormat(LOCALE, { style: "currency", currency: c || "EUR" }).format(v); } catch (e) { return `${v} ${c}`; } };
+function place() { // under the bar, which takes several lines in a narrow window
+  const top = $("bar").offsetTop + $("bar").offsetHeight + 8; $("side").style.top = top + "px"; $("side").style.maxHeight = `calc(100% - ${top + 90}px)`;
+}
+addEventListener("resize", place);
+function explain() {
+  const el = $("info"), a = meta.about || {}; el.hidden = !(a.title || a.text || (a.strengths || []).length || (a.weaknesses || []).length); if (el.hidden) return;
+  const head = make("button", "head", (shutInfo ? "▸ " : "▾ ") + (a.title || tx("Explanations"))); head.setAttribute("aria-expanded", !shutInfo); head.onclick = () => { shutInfo = keepFold("info", !shutInfo); explain(); };
+  el.replaceChildren(head); if (shutInfo) return;
+  if (a.text) for (const t of a.text.split(/\n+/)) el.append(make("p", "", t));
+  for (const [k, c] of [["strengths", "good"], ["weaknesses", "weak"]]) if ((a[k] || []).length) { const u = make("ul", c); for (const t of a[k]) u.append(make("li", "", t)); el.append(u); }
+}
+function materials() {
+  const el = $("mats"), rows = meta.materials || []; el.hidden = !rows.length; if (!rows.some((r) => r.key === sel)) sel = null; if (!rows.some((r) => r.key === lit)) lit = null; if (el.hidden) return;
+  const sums = {}; for (const r of rows) if (r.status === "buy" && r.price != null) sums[r.currency || "EUR"] = (sums[r.currency || "EUR"] || 0) + r.price * r.quantity;
+  const part = rows.some((r) => r.status === "buy" && r.price == null) ? tx(", prices incomplete") : "";
+  const cost = Object.entries(sums).map(([c, v]) => money(v, c)).join(" + "), head = make("button", "head", `${shutMats ? "▸" : "▾"} ${tx("Materials")} (${rows.length})${cost ? ` · ${cost}${part}` : ""}`);
+  head.setAttribute("aria-expanded", !shutMats); head.onclick = () => { shutMats = keepFold("mats", !shutMats); materials(); draw(); }; el.replaceChildren(head); if (shutMats) return;
+  for (const r of rows) {
+    const b = make("button", "item" + (r.key === sel ? " on" : ""), `${r.quantity} × ${r.title}`); b.dataset.key = r.key; b.setAttribute("aria-expanded", r.key === sel);
+    b.append(make("span", "soft", [STATUS[r.status], r.status !== "make" && r.price != null ? money(r.price, r.currency) : "", r.status === "make" ? [r.process, r.material].filter(Boolean).join(", ") : "", r.parts.length ? "" : tx("not drawn")].filter(Boolean).join(" · ")));
+    b.onclick = () => { const again = sel === r.key; pin(null); sel = again ? null : r.key; lit = again || !model.some((p) => rowOf(p) === r) ? null : r.key; materials(); draw(); };
+    el.append(b); if (r.key !== sel) continue;
+    const more = make("div", "more"), say = (k, text) => text != null && text !== "" && more.append(make("div", "", `${k}${tx(": ")}${text}`));
+    say(tx("Role"), r.role); if (r.status !== "make") say(tx("Process"), [r.process, r.material].filter(Boolean).join(", ")); say(tx("Reference"), r.reference); say(tx("Supplier"), r.supplier);
+    say(tx("Mass"), r.mass != null ? `${r.mass.toLocaleString(LOCALE)} g` : null); say(tx("3D shape"), r.cad_source); say(tx("Simple shape"), r.simple_because); say(tx("Note"), r.note);
+    if (meta.wiring) { const mine = Object.keys(meta.wiring.modules).filter((k) => meta.wiring.modules[k].material === r.key), n = meta.wiring.rows.filter((w) => mine.includes(ownerOf(w.from)) || mine.includes(ownerOf(w.to))).length; if (n) say(tx("Wiring"), many(n, "{0} wire", "{0} wires")); }
+    for (const [k, text] of [["url", tx("Product page")], ["datasheet", tx("Datasheet")]]) if (r[k]) { if (/^https?:\/\//i.test(r[k])) { const a = make("a", "", text); a.href = r[k]; a.target = "_blank"; a.rel = "noopener noreferrer"; const d = make("div"); d.append(a); more.append(d); } else say(text, r[k]); }
+    if (!more.children.length) more.append(make("div", "soft", tx("Nothing more in the list."))); el.append(more);
+  }
+}
+function showRow(key) { sel = key; shutMats = false; materials(); const b = [...$("mats").querySelectorAll(".item")].find((x) => x.dataset.key === key); if (b) b.scrollIntoView({ block: "nearest" }); }
+let labels = [], wantTags = null;
+function tags() { // which labels there are; `putTags` follows the camera
+  const notes = (meta.about || {}).notes || [], rows = meta.materials || []; $("tagged").hidden = !notes.length && !rows.length;
+  $("which_tags").value = wantTags ?? (notes.length ? "notes" : ""); const kind = $("which_tags").value, of = (n) => model.find((p) => p.name === n) || model.find((p) => within(p.name, n)) || model.find((p) => base(p) === n);
+  const all = kind === "notes" ? notes.map((n) => ({ p: of(n.on), text: n.text })) : kind === "mats" ? rows.map((r) => ({ p: model.find((p) => rowOf(p) === r), text: r.title })) : [];
+  labels = all.filter((l) => l.p); const box = $("tags"); box.replaceChildren(); if (!labels.length) return;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); box.append(svg);
+  for (const l of labels) {
+    l.line = document.createElementNS(svg.namespaceURI, "line"); l.dot = document.createElementNS(svg.namespaceURI, "circle"); l.dot.setAttribute("r", 2.5); svg.append(l.line, l.dot);
+    l.el = make("button", "", l.text); l.el.onclick = () => { const r = rowOf(l.p); if (r) { pin(null); showRow(r.key); lit = r.key; draw(); } }; box.append(l.el);
+  }
+}
+$("which_tags").onchange = () => { wantTags = $("which_tags").value; tags(); draw(); };
+function putTags() {
+  if (!labels.length) return; const { mvp } = matrix(), W = canvas.clientWidth, H = canvas.clientHeight;
+  for (const l of labels) { const b = l.p.box0 || l.p.bbox, c = [0, 1, 2].map((k) => (b.min[k] + b.max[k]) / 2); [l.x, l.y] = project(times(l.p.at, c), mvp); l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; l.off = !shown(l.p); }
+  const edge = (id, side) => { const e = $(id); return e.hidden || !e.offsetWidth ? null : e.getBoundingClientRect()[side]; }, lo = (edge("parts", "right") ?? 0) + 6, hi = Math.min(edge("info", "left") ?? W, edge("mats", "left") ?? W) - 6, room = hi - lo > 300, L = room ? lo : 4, R = room ? hi : W - 4; // between the panels
+  const on = labels.filter((l) => !l.off), mid = on.reduce((s, l) => s + l.x, 0) / (on.length || 1);
+  for (const side of [-1, 1]) {
+    const mine = on.filter((l) => (l.x < mid ? -1 : 1) === side).sort((a, b) => a.y - b.y); let y = $("bar").offsetTop + $("bar").offsetHeight + 6;
+    for (const l of mine) { l.top = Math.max(y, l.y - l.h / 2 - 24); y = l.top + l.h + 4; }
+    let low = H - 8; for (const l of [...mine].reverse()) { l.top = Math.min(l.top, low - l.h); low = l.top - 4; } // not under the window
+    for (const l of mine) l.left = Math.max(L, Math.min(R - l.w, side < 0 ? l.x - 50 - l.w : l.x + 50));
+  }
+  for (const l of labels) {
+    for (const e of [l.el, l.line, l.dot]) e.style.display = l.off ? "none" : ""; if (l.off) continue;
+    l.el.style.left = l.left + "px"; l.el.style.top = l.top + "px"; const x = l.left > l.x ? l.left : l.left + l.w;
+    for (const [k, v] of Object.entries({ x1: l.x, y1: l.y, x2: x, y2: l.top + l.h / 2 })) l.line.setAttribute(k, v); l.dot.setAttribute("cx", l.x); l.dot.setAttribute("cy", l.y);
+  }
+}
+// ---- wiring: diagram, list of wires to tick, wires in the object ----
+let cord = null, cabled = null, cabledFor = ""; // cord: the wire selected, by its number
+const ownerOf = (end) => end.split(".")[0], moduleOf = (name) => meta.wiring ? Object.keys(meta.wiring.modules).find((k) => { const n = meta.wiring.modules[k].instance; return n && within(name, n); }) : null;
+// ---- lists to tick: wires, things to buy, parts to make ----
+// The boxes are kept with the model (`lists`, sent with each version). What could not be told yet, because the
+// conversation is closed, waits in this browser (`unsent`) and is told when it is open again.
+const NAMED = { connected: tx("Connected"), ordered: tx("Ordered"), received: tx("Received"), "file ready": tx("File ready"), made: tx("Made") }, START = { wires: ["connected"], buy: ["ordered", "received"], make: ["file ready", "made"] };
+let lists = {}, listsKey = "", unsent = {}, unsentOf = null, sentAt = 0, table = "buy";
+const columns = (tb) => meta.pinned ? [] : (lists[tb] || {}).columns || START[tb], wireKey = (w) => `${w.from}>${w.to}`, rowsIn = (tb) => tb === "wires" ? ((meta.wiring || {}).rows || []).map(wireKey) : (meta.materials || []).filter((r) => (r.status === "make") === (tb === "make")).map((r) => r.key);
+const boxKey = (tb, row, col) => JSON.stringify([tb, row, col]), boxed = (tb, row, col) => (((lists[tb] || {}).done || {})[row] || []).includes(col), isDone = (tb, row, col) => unsent[boxKey(tb, row, col)] ?? boxed(tb, row, col);
+const store = () => { try { const k = "unsent:" + unsentOf; if (Object.keys(unsent).length) localStorage.setItem(k, JSON.stringify(unsent)); else localStorage.removeItem(k); } catch (e) { /* only for this visit */ } };
+function recall() { // what waits in this browser for this project
+  const of = meta.project || ""; if (of === unsentOf) return; unsentOf = of; unsent = {};
+  try { unsent = JSON.parse(localStorage.getItem("unsent:" + of) || "{}") || {}; for (const w of (meta.wiring || {}).rows || []) { const k = `fil:${meta.project}:${wireKey(w)}`; if (localStorage.getItem(k) === "1") unsent[boxKey("wires", wireKey(w), "connected")] = true; localStorage.removeItem(k); } store(); } catch (e) { /* nothing waits */ } // the first versions kept the wires here
+}
+const canTell = () => { const me = all.find((s) => s.id === String(meta.session)); return !!me && me.open && !me.pinned; };
+async function tellLists(given) { if (!canTell()) return false; try { return (await fetch("/tick", { method: "POST", headers: { "X-Ingeniforge": "1" }, body: JSON.stringify({ session: meta.session, lists: given }) })).ok; } catch (e) { return false; } }
+function setTick(tb, row, col, on) { unsent[boxKey(tb, row, col)] = on; store(); sentAt = Date.now(); tellLists([{ tick: { [tb]: { [row]: { [col]: on } } } }]); shownTicks(); }
+function heard(now) { // with each version: the boxes as they are kept
+  const key = JSON.stringify(now || {}), fresh = key !== listsKey; if (fresh) { const was = JSON.stringify(Object.keys(START).map(columns)); lists = now || {}; listsKey = key; if (was !== JSON.stringify(Object.keys(START).map(columns))) { wiring(); tables(); } }
+  let some = false; for (const k of Object.keys(unsent)) { const [tb, row, col] = JSON.parse(k); if (boxed(tb, row, col) === unsent[k] || lists[tb] && !columns(tb).includes(col)) { delete unsent[k]; some = true; } } if (some) store();
+  if (Object.keys(unsent).length && Date.now() - sentAt > 5000 && canTell()) { sentAt = Date.now(); const again = {}; for (const [k, on] of Object.entries(unsent)) { const [tb, row, col] = JSON.parse(k); if (rowsIn(tb).includes(row)) ((again[tb] = again[tb] || {})[row] = again[tb][row] || {})[col] = on; } if (Object.keys(again).length) tellLists([{ tick: again }]); }
+  if (fresh || some) shownTicks();
+}
+function shownTicks() { // boxes, greyed rows and counts, without drawing the tables again
+  for (const b of document.querySelectorAll("input[data-box]")) b.checked = isDone(...JSON.parse(b.dataset.box));
+  for (const r of document.querySelectorAll("tr[data-row]")) { const [tb, row] = JSON.parse(r.dataset.row), c = columns(tb); r.classList.toggle("done", c.length > 0 && c.every((x) => isDone(tb, row, x))); }
+  for (const s of document.querySelectorAll("[data-count]")) { const tb = s.dataset.count, rows = rowsIn(tb), late = Object.keys(unsent).length && !canTell(); s.textContent = columns(tb).map((c) => `${NAMED[c] || c}${tx(": ")}${tx("{0} of {1}", rows.filter((x) => isDone(tb, x, c)).length, rows.length)}`).join(" · ") + (late ? tx(" · kept in this browser: the conversation is closed") : ""); }
+}
+function tickCells(tr, tb, row, name) { tr.dataset.row = JSON.stringify([tb, row]); for (const c of columns(tb)) { const td = make("td", "tick"), b = make("input"); b.type = "checkbox"; b.dataset.box = boxKey(tb, row, c); b.setAttribute("aria-label", `${name}${tx(": ")}${NAMED[c] || c}`); b.onchange = () => setTick(tb, row, c, b.checked); td.append(b); tr.append(td); } }
+function tickHeads(tr, tb) { for (const c of columns(tb)) { const th = make("th", "tick", NAMED[c] || c), x = make("button", "", "✕"); x.title = tx("Delete this column and its ticks"); x.setAttribute("aria-label", tx("Delete the column {0}", NAMED[c] || c)); x.onclick = () => { if (x.textContent === "✕") { x.textContent = tx("Delete?"); setTimeout(() => { x.textContent = "✕"; }, 3000); } else changeColumns(tb, columns(tb).filter((o) => o !== c)); }; th.append(x); tr.append(th); } }
+async function changeColumns(tb, names) { if (!await tellLists([{ columns: { [tb]: names } }])) for (const s of document.querySelectorAll(`[data-count="${tb}"]`)) s.textContent = tx("Columns not changed: the conversation that made this model is closed."); }
+function listTools(tb) { // for the top of a window: what is done, another column, print
+  const count = make("span", "soft"), add = make("span", "add"), name = make("input"), b = make("button", "", tx("+ Column")), p = make("button", "", tx("Print")); count.dataset.count = tb; name.placeholder = tx("New column: labelled…"); name.maxLength = 30; name.setAttribute("aria-label", tx("Name of the new column"));
+  const go = () => { const v = name.value.trim().replace(/\s+/g, " "), now = columns(tb); if (!v) return name.focus(); if (now.length >= 8 || now.some((c) => [c, NAMED[c] || c].some((o) => o.toLowerCase() === v.toLowerCase()))) { name.select(); return; } name.value = ""; changeColumns(tb, [...now, v]); };
+  b.onclick = go; name.onkeydown = (e) => { if (e.key === "Enter") go(); e.stopPropagation(); if (e.key === "Escape") name.blur(); }; add.append(name, b); p.onclick = () => { const el = p.closest(".panel"); document.body.classList.add("paper"); el.classList.add("sheet"); print(); document.body.classList.remove("paper"); el.classList.remove("sheet"); }; return [count, add, p];
+}
+function tables() { // things to buy, parts to make
+  const el = $("lists"), rows = meta.materials || [], have = { buy: rows.some((r) => r.status !== "make"), make: rows.some((r) => r.status === "make") }; $("todo").hidden = !rows.length || !!meta.pinned; if ($("todo").hidden) { el.hidden = true; return; }
+  if (!have[table]) table = have.buy ? "buy" : "make"; const tb = table, top = make("div", "top"), close = make("button", "", tx("Close")); close.onclick = () => { el.hidden = true; $("todo").focus(); }; top.append(close);
+  for (const [k, t] of [["buy", tx("To buy")], ["make", tx("To make")]]) if (have[k]) { const b = make("button", k === tb ? "on" : "", t); b.setAttribute("aria-pressed", k === tb); b.onclick = () => { table = k; tables(); }; top.append(b); }
+  top.append(...listTools(tb)); const grid = make("table"), head = make("tr"); tickHeads(head, tb); for (const h of tb === "buy" ? [tx("Quantity"), tx("Item"), tx("Reference"), tx("Supplier"), tx("Price"), tx("Total"), tx("Note"), ""] : [tx("Quantity"), tx("Item"), tx("Process"), tx("Material"), tx("Mass"), tx("Note"), ""]) head.append(make("th", "", h)); grid.append(head);
+  const sums = {}; for (const m of rows.filter((x) => (x.status === "make") === (tb === "make"))) {
+    const tr = make("tr"); tickCells(tr, tb, m.key, m.title); const priced = m.status === "buy" && m.price != null; if (priced) sums[m.currency || "EUR"] = (sums[m.currency || "EUR"] || 0) + m.price * m.quantity;
+    const cells = tb === "buy" ? [m.quantity, m.title + (m.status === "have" ? tx(" (already there)") : ""), m.reference, m.supplier, priced ? money(m.price, m.currency) : "", priced ? money(m.price * m.quantity, m.currency) : "", m.note] : [m.quantity, m.title, m.process, m.material, m.mass != null ? `${m.mass.toLocaleString(LOCALE)} g` : "", m.note];
+    for (const c of cells) tr.append(make("td", "", c ?? "")); const last = make("td");
+    if (/^https?:\/\//i.test(m.url || "")) { const a = make("a", "", tb === "buy" ? tx("Buy") : tx("Have it made")); a.href = m.url; a.target = "_blank"; a.rel = "noopener noreferrer"; last.append(a, " "); }
+    if (model.some((p) => rowOf(p) === m)) { const b = make("button", "", tx("See in 3D")); b.onclick = () => { el.hidden = true; pin(null); showRow(m.key); lit = m.key; materials(); draw(); }; last.append(b); } tr.append(last); grid.append(tr);
+  }
+  if (tb === "buy" && Object.keys(sums).length) { const tr = make("tr", "sum"), a = make("td", "", tx("Total")), b = make("td", "", Object.entries(sums).map(([c, v]) => money(v, c)).join(" + ")), z = make("td", "", rows.some((x) => x.status === "buy" && x.price == null) ? tx("prices incomplete") : ""); a.colSpan = columns(tb).length + 5; z.colSpan = 2; tr.append(a, b, z); grid.append(tr); }
+  el.replaceChildren(top, grid); shownTicks();
+}
+$("todo").onclick = () => { tables(); $("lists").hidden = false; $("lists").querySelector("button").focus(); };
+const KIND = { ground: tx("Grounds"), supply: tx("Power supply"), power: tx("Motors and loads"), signal: tx("Signals") };
+const cordsDrawn = () => ((meta.wiring || {}).rows || []).filter((w) => w.shape);
+function wiring() {
+  const d = meta.wiring, el = $("wiring"); $("wired").hidden = !d; cabledFor = ""; if (!d) { el.hidden = true; cord = null; return; }
+  $("zones").parentElement.hidden = !(d.zones || []).length || !assembled; $("wires").parentElement.hidden = $("through").parentElement.hidden = !cordsDrawn().length || !assembled; if (!d.rows.some((w) => w.n === cord)) cord = null;
+  el.replaceChildren(); const top = make("div", "top"), close = make("button", "", tx("Close")); close.onclick = () => { el.hidden = true; $("plan").focus(); };
+  top.append(close, ...listTools("wires")); el.append(top);
+  const svg = document.importNode(new DOMParser().parseFromString(d.svg, "image/svg+xml").documentElement, true); for (const [k, x] of [["title", inMine(d.title)], ["note", inMine(d.note)]]) { const el = svg.querySelector("text." + k); if (el) el.textContent = x; } for (const el of svg.querySelectorAll("text.side")) el.textContent = tx(el.textContent); for (const el of svg.querySelectorAll("text.free")) el.textContent = el.textContent.replace("free: ", tx("free: ")); svg.removeAttribute("width"); svg.removeAttribute("height"); svg.style.width = svg.viewBox.baseVal.width + "px"; el.append(svg);
+  for (const x of d.errors) el.append(make("div", "alert", tx("Error: ") + inMine(x))); for (const x of d.paths) el.append(make("div", "warn", tx("Path: ") + inMine(x))); if (d.old_paths) el.append(make("div", "soft", tx("Parts changed since the wires were routed: ask Claude to check the wiring."))); for (const x of d.to_check) el.append(make("div", "warn", tx("Not checked: ") + inMine(x))); for (const x of d.remarks) el.append(make("div", "soft", tx("Careful: ") + inMine(x)));
+  const table = make("table"), head = make("tr"); tickHeads(head, "wires"); for (const h of [tx("No."), tx("From"), tx("To"), tx("Colour"), tx("Type"), tx("Size"), tx("Length"), tx("Connector"), tx("Note"), ""]) head.append(make("th", "", h)); table.append(head); let kind = null;
+  for (const w of d.rows) {
+    if (w.kind !== kind) { kind = w.kind; const r = make("tr", "kind"), h = make("th", "", KIND[kind]); h.colSpan = 10 + columns("wires").length; r.append(h); table.append(r); }
+    const row = make("tr"), color = make("td"), i = make("i"), line = svg.querySelector(`.wire[data-wire="${w.n - 1}"]`);
+    tickCells(row, "wires", wireKey(w), tx("Wire {0}", w.n));
+    i.style.background = w.color; color.append(i, tx(w.color_name)); row.append(make("td", "", w.n), make("td", "", w.from), make("td", "", w.to), color);
+    for (const x of [sayKind(w), w.section, w.length ? `${w.rough ? "≈ " : ""}${w.length} mm` : "", w.connector, w.note]) row.append(make("td", "", x || ""));
+    const see = make("td"); if (w.shape) { const b = make("button", "", tx("See in 3D")); b.onclick = () => { if (!assembled) { assembled = true; show(true); } only = null; el.hidden = true; pin({ w }); showOnly({ w }, "faint"); }; see.append(b); } row.append(see); table.append(row);
+    row.dataset.wire = w.n; const lightUp = (on) => { svg.classList.toggle("one", on); line.classList.toggle("on", on); row.classList.toggle("on", on); };
+    for (const e of [row, line]) { e.addEventListener("mouseenter", () => lightUp(true)); e.addEventListener("mouseleave", () => lightUp(false)); }
+  }
+  el.append(table); shownTicks();
+  for (const g of svg.querySelectorAll(".module")) { const mine = (on) => { svg.classList.toggle("one", on); for (const w of d.rows) if (ownerOf(w.from) === g.dataset.module || ownerOf(w.to) === g.dataset.module) svg.querySelector(`.wire[data-wire="${w.n - 1}"]`).classList.toggle("on", on); }; g.addEventListener("mouseenter", () => mine(true)); g.addEventListener("mouseleave", () => mine(false)); }
+}
+function showCord(w) { // its line in the diagram and in the table
+  const el = $("wiring"); el.hidden = false; const svg = el.querySelector("svg"), row = el.querySelector(`tr[data-wire="${w.n}"]`), line = svg.querySelector(`.wire[data-wire="${w.n - 1}"]`);
+  for (const e of el.querySelectorAll(".wire.on, tr.on")) e.classList.remove("on");
+  svg.classList.add("one"); line.classList.add("on"); row.classList.add("on"); row.scrollIntoView({ block: "center" }); (row.querySelector("button") || row.querySelector("input") || row).focus({ preventScroll: true });
+}
+$("plan").onclick = () => { $("wiring").hidden = false; $("wiring").querySelector("button").focus(); };
+addEventListener("keydown", (e) => { if (e.key === "Escape") for (const [w, b] of [["wiring", "plan"], ["lists", "todo"]]) if (!$(w).hidden) { $(w).hidden = true; $(b).focus(); } });
+$("zones").onchange = () => draw(); $("around").onchange = () => { refreshShown(); fit(); };
+$("wires").onchange = () => { if (cord !== null) pin(null); if (only && only.cord) only = null; refreshShown(); };
+$("through").checked = !wasFolded("through", false); $("through").onchange = () => { keepFold("through", !$("through").checked); draw(); };
+function tube(pts, r) { // a round wire along these points
+  const P = [], N = [], I = [], S = 8; let u = null;
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], v = sub(b, a), l = Math.hypot(...v) || 1, t = v.map((x) => x / l);
+    const w = u || (Math.abs(t[2]) < .9 ? [0, 0, 1] : [1, 0, 0]), x = sub(w, t.map((c) => c * dot(w, t))), lx = Math.hypot(...x) || 1; u = x.map((c) => c / lx); const v2 = cross(t, u);
+    for (let k = 0; k < S; k++) { const c = Math.cos(2 * Math.PI * k / S), s = Math.sin(2 * Math.PI * k / S), n = [0, 1, 2].map((j) => c * u[j] + s * v2[j]); N.push(...n); P.push(...add(p, n, r)); }
+    if (i) for (let k = 0; k < S; k++) { const o = S * (i - 1), q = (k + 1) % S; I.push(o + k, o + q, o + S + k, o + q, o + S + q, o + S + k); }
+  });
+  return { ...vao(new Float32Array(P), new Uint32Array(P.length / 3), new Float32Array(N), new Uint32Array(I)), n: I.length };
+}
+function hung(w) { // where its ends are now, with the length it has: the parts around are not looked at here
+  const a = joints[w.on[0]] ? moved(w.on[0]) : null, b = joints[w.on[1]] ? moved(w.on[1]) : null, put = (m, p) => m ? times(m, p) : p, n = w.shape.length, last = n - 1;
+  if (!w.moves) return { pts: w.shape.map((p) => put(a, p)), short: false };
+  const p = w.shape.map((q, i) => { const t = i / last, x = put(a, q), y = put(b, q); return add(x, sub(y, x), t * t * (3 - 2 * t)); });
+  const far = Math.hypot(...sub(p[last], p[0])); if (far >= w.shown) return { pts: [p[0], p[last]], short: true };
+  if (p.every((q, i) => Math.hypot(...sub(q, w.shape[i])) < .01)) return { pts: p, short: false };
+  const seg = w.shown / last, held = 3, free = (i) => i >= held && i <= last - held;
+  for (let k = 0; k < 160; k++) {
+    if (k < 120) for (let i = held; i <= last - held; i++) for (let c = 0; c < 3; c++) p[i][c] += .2 * (p[i-1][c] + p[i+1][c] - 2 * p[i][c]) * (1 - k / 120);
+    for (let j = 1; j <= last; j++) { const i = k % 2 ? last + 1 - j : j, v = sub(p[i], p[i-1]), l = Math.hypot(...v) || 1e-9, fa = free(i - 1) ? 1 : 0, fb = free(i) ? 1 : 0; if (!(fa + fb)) continue; const g = (l - seg) / l / (fa + fb); if (fa) p[i-1] = add(p[i-1], v, g); if (fb) p[i] = add(p[i], v, -g); }
+  }
+  return { pts: p, short: false };
+}
+let fenced = null, fencedFor = "";
+function zones() { // where wires must not go
+  if (!$("zones").checked || !assembled || (only && only.mode === "alone") || !((meta.wiring || {}).zones || []).length) return;
+  const key = JSON.stringify(pose) + meta.session + meta.step + meta.time;
+  if (fencedFor !== key) {
+    for (const c of fenced || []) { c.bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(c.v); }
+    fenced = meta.wiring.zones.map((z) => {
+      const m = joints[z.on] ? moved(z.on) : null, q = z.points.map((p) => m ? times(m, p) : p), P = [], N = [];
+      for (const t of z.sides) { const [a, b, c] = t.map((i) => q[i]), n = cross(sub(b, a), sub(c, a)), l = Math.hypot(...n) || 1; for (const p of [a, b, c]) { P.push(...p); N.push(...n.map((x) => x / l)); } }
+      return { ...vao(new Float32Array(P), new Uint32Array(P.length / 3), new Float32Array(N), new Uint32Array(P.length / 3).map((_, i) => i)), n: P.length / 3 };
+    }); fencedFor = key;
+  }
+  const { mvp, eye, up } = matrix(), u = shaded.u;
+  gl.useProgram(shaded.p); gl.uniformMatrix4fv(u.mvp, false, mvp); gl.uniformMatrix4fv(u.at, false, HERE); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.up, up); gl.uniform4fv(u.clip, clip());
+  gl.uniform1f(u.bias, 0); gl.uniform1i(u.hot, -1); gl.uniform1i(u.flatc, 0); gl.uniform1i(u.real, 0); gl.uniform1i(u.finish, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(false);
+  gl.uniform1f(u.alpha, .28); gl.uniform3fv(u.color, [.85, .12, .12]);
+  for (const c of fenced) { gl.bindVertexArray(c.v); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_INT, 0); }
+  gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+}
+const ofLit = (w) => !!lit && [w.from, w.to].some((e) => { const m = meta.wiring.modules[ownerOf(e)], n = m && m.instance; return !!n && model.some((p) => within(p.name, n) && isLit(p)); }); // a wire of what is looked at in the list
+const faint = (w) => lit ? !ofLit(w) : (!!only && only.mode === "faint" && only.cord !== cordKey(w));
+function wireShapes() { // the tubes, made again when something moved
+  if (!$("wires").checked || !assembled) return [];
+  const key = JSON.stringify(pose) + meta.session + meta.step + meta.time;
+  if (cabledFor !== key) {
+    for (const c of cabled || []) for (const g of [c, c.halo]) { g.bufs.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(g.v); }
+    const size = box ? Math.hypot(...sub(box.hi, box.lo)) : 100;
+    cabled = cordsDrawn().map((w) => { const s = hung(w), r = Math.max(w.diameter / 2, size / 900); return { ...tube(s.pts, r), halo: tube(s.pts, r + size / 380), w, short: s.short }; }); cabledFor = key;
+  }
+  return cabled.filter((c) => cordShown(c.w));
+}
+function cables() { // if asked, seen through the parts too, but fainter
+  const all = wireShapes(); if (!all.length) return;
+  const { mvp, eye, up } = matrix(), u = shaded.u, mod = cord === null && chosen && !only ? moduleOf(chosen) : null, of = (w) => ownerOf(w.from) === mod || ownerOf(w.to) === mod;
+  gl.useProgram(shaded.p); gl.uniformMatrix4fv(u.mvp, false, mvp); gl.uniformMatrix4fv(u.at, false, HERE); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.up, up); gl.uniform4fv(u.clip, clip());
+  gl.uniform1f(u.bias, 0); gl.uniform1i(u.hot, -1); gl.uniform1i(u.flatc, 0); gl.uniform1i(u.real, 0); gl.uniform1i(u.finish, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  const put = (c, alpha, color) => { gl.uniform1f(u.alpha, alpha); gl.uniform3fv(u.color, color); gl.bindVertexArray(c.v); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_INT, 0); };
+  const always = !!only && only.mode === "faint" && !!only.cord; // the one looked at is never hidden
+  for (const through of $("through").checked || always ? [true, false] : [false]) {
+    if (through) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
+    for (const c of all) {
+      const back = faint(c.w) || (mod && !of(c.w)), mine = c.w.n === cord, color = c.short ? [.9, .05, .05] : rgb(c.w); if (through && back && !$("through").checked) continue; // back: not what is looked at
+      if (mine) { gl.depthMask(false); gl.uniform1i(u.flatc, 1); put(c.halo, through ? .3 : .6, [1, .2, .65]); gl.uniform1i(u.flatc, 0); gl.depthMask(true); }
+      if (through) put(c, back ? .06 : mine || mod || lit ? .85 : .18, color); else if (!back) put(c, 1, color); else if (!$("through").checked) { gl.depthMask(false); put(c, .07, color); gl.depthMask(true); }
+    }
+  }
+  gl.disable(gl.BLEND); gl.bindVertexArray(null);
+}
+
+// ---- section ----
+function clip() {
+  const k = "XYZ".indexOf($("axis").value || "-"); if (k < 0 || !box) return [0, 0, 0, 1];
+  const c = [0, 0, 0, box.lo[k] + (box.hi[k] - box.lo[k]) * $("cut").value / 1000]; c[k] = 1; return c;
+}
+function showCut() { const on = !!$("axis").value; $("cut").hidden = !on; $("cutv").textContent = on && box ? `${$("axis").value} = ${clip()[3].toFixed(1)} mm` : ""; }
+
+// ---- drawing ----
+let pending = false;
+const draw = () => { if (!pending) { pending = true; setTimeout(() => { pending = false; render(); }, 0); } };
+function paint(prog, each) {
+  const { mvp, eye, up } = matrix(); gl.useProgram(prog.p);
+  gl.uniformMatrix4fv(prog.u.mvp, false, mvp); gl.uniform4fv(prog.u.clip, clip());
+  if (prog.u.eye) { gl.uniform3fv(prog.u.eye, eye); gl.uniform3fv(prog.u.up, up); }
+  for (const p of model) if (shown(p)) { gl.uniformMatrix4fv(prog.u.at, false, p.at); each(p, prog.u); }
+}
+function lines(p) { gl.bindVertexArray(p.lin.v); gl.drawArrays(gl.LINES, 0, p.nLin); }
+function tris(p) { gl.bindVertexArray(p.tri.v); gl.drawElements(gl.TRIANGLES, p.nTri, gl.UNSIGNED_INT, 0); }
+let realistic = wasFolded("real", false); $("colors").value = realistic ? "real" : "";
+$("colors").onchange = () => { realistic = keepFold("real", $("colors").value === "real"); panel(); draw(); };
+const real = (p) => realistic && !!p.look, shade = (p) => real(p) ? rgb(p.look) : p.color; // colours of the display chosen
+const flag = (p) => hit(p.name) || (chosen && within(p.name, chosen));
+const tint = (p) => hit(p.name) ? shade(p).map((c, k) => .4 * c + .6 * [.95, .1, .05][k]) : chosen && within(p.name, chosen) ? [.95, .45, .70] : shade(p);
+const hotId = (p, kind) => hot && hot.p === p && hot.kind === kind ? hot.k : -1;
+function resize() {
+  const r = window.devicePixelRatio || 1, w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
+  if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+}
+function render() {
+  resize(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(.933, .945, .957, 1); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!model.length) { $("tags").replaceChildren(); labels = []; return; }
+  const soft = !!only && only.mode === "faint", front = (p) => soft && inFocus(p), glass = $("glass").checked || !!lit || soft; // soft: one thing, the rest is faint
+  if (lit) paint(shaded, (p, u) => { if (!isLit(p)) return; gl.uniform1f(u.bias, 0); gl.uniform1i(u.flatc, 0); gl.uniform1f(u.alpha, 1); gl.uniform1i(u.real, 0); gl.uniform3fv(u.color, [.96, .62, .15]); gl.uniform1i(u.hot, hotId(p, "faces")); tris(p); });
+  const clear = (p) => real(p) && !flag(p) && (p.look.opacity ?? 1) < 1;
+  const fill = (which, alpha) => paint(shaded, (p, u) => { if (!which(p) || (lit && isLit(p))) return; gl.uniform1f(u.bias, 0); gl.uniform1i(u.flatc, 0); gl.uniform1f(u.alpha, alpha(p)); gl.uniform1i(u.real, real(p) && !flag(p) ? 1 : 0); gl.uniform1i(u.finish, real(p) ? FINISH[p.look.finish] || 2 : 0);
+    gl.uniform3fv(u.color, tint(p)); gl.uniform1i(u.hot, hotId(p, "faces")); tris(p); });
+  if (soft) fill(front, () => 1);
+  if (!glass) fill((p) => !clear(p), () => 1); // what is see-through comes after the rest
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  if (glass) fill((p) => !front(p), () => lit || soft ? .12 : .3); else fill(clear, (p) => p.look.opacity);
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  if (glass) gl.depthMask(false); // faint edges do not cut the wires
+  paint(shaded, (p, u) => { gl.uniform1f(u.bias, 1e-3); gl.uniform1i(u.flatc, 1); gl.uniform1f(u.alpha, 1); gl.uniform3fv(u.color, lit && !isLit(p) || soft && !front(p) ? [.72, .76, .8] : [.13, .18, .23]); const h = hotId(p, "edges"); gl.uniform1i(u.hot, h); if ($("edges").checked || h >= 0) lines(p); });
+  gl.depthMask(true); cables(); zones(); triad(); putTags(); handles();
+}
+// Axes in the bottom centre, X red, Y green, Z blue.
+const axesBuf = (() => { const P = [], E = []; for (let k = 0; k < 3; k++) { const a = [0, 0, 0]; a[k] = 1; P.push(0, 0, 0, ...a); E.push(k, k); } return vao(new Float32Array(P), new Uint32Array(E)); })();
+const axisProg = program(`in vec3 pos; in uint ent; uniform mat4 mvp; flat out uint e; void main() { e = ent; gl_Position = mvp * vec4(pos, 1.); }`,
+  `flat in uint e; out vec4 o; void main() { o = vec4(e == 0u ? vec3(.8,.1,.1) : e == 1u ? vec3(.05,.55,.15) : vec3(.1,.25,.85), 1.); }`);
+function triad() {
+  const { d, right, up } = frame(), s = Math.round(90 * (window.devicePixelRatio || 1)), k = .8;
+  gl.viewport(Math.round(canvas.width / 2 - s / 2), 8, s, s); gl.disable(gl.DEPTH_TEST); gl.useProgram(axisProg.p);
+  gl.uniformMatrix4fv(axisProg.u.mvp, false, new Float32Array([k*right[0],k*up[0],0,0, k*right[1],k*up[1],0,0, k*right[2],k*up[2],0,0, 0,0,0,1]));
+  gl.bindVertexArray(axesBuf.v); gl.drawArrays(gl.LINES, 0, 6); gl.enable(gl.DEPTH_TEST);
+}
+
+// ---- picking: ids drawn off screen, the nearest edge within 5 px wins over the face ----
+const fb = gl.createFramebuffer(), tex = gl.createTexture(), depth = gl.createRenderbuffer(); let fbSize = "";
+function pickAt(x, y, behind = false) { // a part, or { w }: a wire. behind: a wire even under the parts
+  if (!model.length || !canvas.width) return null;
+  const W = canvas.width, H = canvas.height; gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  if (fbSize !== W + "x" + H) {
+    fbSize = W + "x" + H; gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+  }
+  const r = window.devicePixelRatio || 1, R = Math.round(5 * r), S = 2 * R + 1, cx = Math.round(x * r), cy = H - 1 - Math.round(y * r);
+  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(cx - R, cy - R, S, S); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  paint(ids, (p, u) => { gl.uniform1f(u.bias, 0); gl.uniform1ui(u.base, p.fBase); tris(p); if ($("edges").checked) { gl.uniform1f(u.bias, 1e-3); gl.uniform1ui(u.base, p.eBase); lines(p); } });
+  const cords = wireShapes().filter((c) => !faint(c.w)), last = model.length ? model[model.length - 1] : null, first = last.eBase + last.edges.length, seeThrough = behind || $("glass").checked || !!lit || (only && only.mode === "faint" && only.cord);
+  if (cords.length) { if (seeThrough) gl.clear(gl.DEPTH_BUFFER_BIT);
+    const u = ids.u; gl.useProgram(ids.p); gl.uniformMatrix4fv(u.mvp, false, matrix().mvp); gl.uniform4fv(u.clip, clip()); gl.uniformMatrix4fv(u.at, false, HERE); gl.uniform1f(u.bias, 0);
+    cords.forEach((c, i) => { gl.uniform1ui(u.base, first + i); gl.bindVertexArray(c.v); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_INT, 0); }); }
+  const px = new Uint8Array(S * S * 4); gl.readPixels(cx - R, cy - R, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let best = null, score = 1e9;
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const o = 4 * (j * S + i), id = px[o] | px[o + 1] << 8 | px[o + 2] << 16; if (!id) continue;
+    if (id >= first) { const q = Math.hypot(i - R, j - R); if (q <= R && q - .5 < score) { score = q - .5; best = { w: cords[id - first].w }; } continue; } // thin: before an edge
+    if (behind) continue;
+    const p = model.find((q) => id >= q.fBase && id < q.eBase + q.edges.length), edge = id >= p.eBase, q = Math.hypot(i - R, j - R);
+    if (q > R || (!edge && q > 0)) continue;
+    const s = edge ? q : 1e6; if (s < score) { score = s; best = { p, kind: edge ? "edges" : "faces", k: edge ? id - p.eBase : id - p.fBase }; }
+  }
+  return best;
+}
+const inMine = (x) => x[LANG] ?? x.en, sayKind = (w) => w.kind_name.split(" ").length > 1 && w.type !== "wire" ? w.kind_name.split(" ").map((x) => tx(x)).join(" ") : tx(w.kind_name);
+const sayCord = (w) => `${tx("Wire {0}", w.n)}${tx(": ")}${w.from} → ${w.to}`, label = (h) => h.p[h.kind][h.k], full = (h) => (h.p.part ? h.p.name + ":" : "") + label(h); // an instance is named with its face
+function pin(h) {
+  if (h && h.w) return pinCord(h.w);
+  chosen = h && h.p.part ? h.p.name : null; if ($("said")) showValues(); sticky = h ? { part: h.p.name, kind: h.kind, name: label(h) } : null; hot = h; const el = $("pick"); el.style.display = h ? "block" : "none"; el.replaceChildren();
+  lit = null; cord = null; if (!h) return;
+  const r = rowOf(h.p);
+  if (r) { const go = make("button", "", tx("See in the list")); go.onclick = () => showRow(r.key); el.append(make("strong", "", r.title), make("div", "soft", [`${r.quantity} ${STATUS[r.status]}`, r.price != null ? money(r.price, r.currency) : "", r.reference || ""].filter(Boolean).join(" · "))); if (shutMats) { sel = r.key; el.append(go); } else showRow(r.key); }
+  const mod = moduleOf(h.p.name), cords = mod ? meta.wiring.rows.filter((w) => ownerOf(w.from) === mod || ownerOf(w.to) === mod) : [];
+  if (cords.length) { const u = make("ul"); for (const w of cords) { const li = make("li"); const i = make("i"); i.style.background = w.color; li.append(i, `${w.from} → ${w.to}${w.length ? ` · ${w.length} mm` : ""}`); for (const x of w.problems) li.append(make("div", "warn", inMine(x))); u.append(li); } el.append(make("div", "soft", many(cords.length, "{0} wire", "{0} wires")), u); }
+  el.append(acts({ names: [h.p.name] }));
+  const kindOf = document.createElement("div"); kindOf.className = "soft"; kindOf.textContent = h.kind === "faces" ? tx("Face of {0}", h.p.name) : tx("Edge of {0}", h.p.name);
+  const n = document.createElement("strong"); n.textContent = label(h); el.append(kindOf, n);
+  if (navigator.clipboard) navigator.clipboard.writeText(full(h)).then(() => { kindOf.textContent += tx(" (name copied)"); }, () => {});
+}
+
+function pinCord(w) {
+  pin(null); cord = w.n; const el = $("pick"), name = make("strong"), i = make("i"); i.style.background = w.color; name.append(i, sayCord(w)); el.style.display = "block";
+  el.append(name, make("div", "soft", [KIND[w.kind], tx(w.color_name), sayKind(w), w.section, w.length ? `${w.rough ? "≈ " : ""}${w.length} mm` : ""].filter(Boolean).join(" · ")));
+  for (const t of w.problems || []) el.append(make("div", "warn", inMine(t))); if (w.note) el.append(make("div", "soft", w.note));
+  const row = acts({ w }), go = make("button", "", tx("See in the table")); go.onclick = () => showCord(w); row.append(go); el.append(row); draw();
+}
+
+// ---- mouse ----
+let drag = null, lastHover = 0;
+canvas.addEventListener("contextmenu", (e) => { e.preventDefault(); if (e.pointerType === "touch") { drag = null; ask(e.clientX, e.clientY); } }); // with a mouse: when the button is released, as the right button also moves the view
+function ask(x, y) { // the menu, for what is under the pointer
+  const h = pickAt(x, y), b = !h || !h.w ? pickAt(x, y, true) : null, on = [];
+  if (h) { pin(h); on.push(h.w ? { w: h.w } : { names: [h.p.name] }); } if (b && $("through").checked) on.push({ w: b.w }); // a wire seen through the part
+  draw(); menu(x, y, on);
+}
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); canvas.classList.add("drag"); $("tip").style.display = "none"; drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button !== 0 || e.shiftKey }; if (!drag.pan) drag.grab = grab(e.offsetX, e.offsetY); });
+canvas.addEventListener("pointermove", (e) => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.grab) { if (drag.moved >= 4) pull(drag.grab, e.offsetX, e.offsetY); return; }
+    if (drag.pan) { const { right, up } = frame(), k = 2 * cam.dist * Math.tan(FOV / 2) / canvas.clientHeight; cam.target = add(add(cam.target, right, -dx * k), up, dy * k); }
+    else { cam.yaw -= dx * .008; cam.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.pitch + dy * .008)); }
+    draw(); return;
+  }
+  if (performance.now() - lastHover < 30) return; lastHover = performance.now();
+  const h = pickAt(e.clientX, e.clientY), tip = $("tip");
+  hot = h && h.p ? h : sticky && pinned(); draw(); canvas.classList.toggle("grab", !!(h && h.p && assembled && mover(h.p.name)));
+  tip.style.display = h ? "block" : "none";
+  if (h) { tip.textContent = h.w ? sayCord(h.w) : (model.length > 1 ? h.p.name + tx(": ") : "") + label(h); tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 6) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - 34) + "px"; }
+});
+const pinned = () => { const p = model.find((q) => q.name === sticky.part), k = p ? p[sticky.kind].indexOf(sticky.name) : -1; return k < 0 ? null : { p, kind: sticky.kind, k }; };
+canvas.addEventListener("pointerup", (e) => { canvas.classList.remove("drag"); if (drag && drag.moved < 4 && (e.button === 2 || e.ctrlKey)) ask(e.clientX, e.clientY); else if (drag && drag.moved < 4 && !drag.pan) { pin(pickAt(e.clientX, e.clientY)); draw(); } else if (drag && drag.grab) keep(drag.grab.name); drag = null; });
+canvas.addEventListener("pointercancel", () => { if (drag && drag.grab) keep(drag.grab.name); drag = null; canvas.classList.remove("drag"); });
+canvas.addEventListener("pointerleave", () => { $("tip").style.display = "none"; hot = sticky && pinned(); draw(); });
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault(); const f = Math.exp(Math.max(-100, Math.min(100, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * .0015);
+  const { right, up } = frame(), k = 2 * cam.dist * Math.tan(FOV / 2) / canvas.clientHeight * (1 - f); // zoom toward the pointer
+  cam.target = add(add(cam.target, right, (e.clientX - canvas.clientWidth / 2) * k), up, -(e.clientY - canvas.clientHeight / 2) * k); cam.dist *= f; draw();
+}, { passive: false });
+canvas.addEventListener("dblclick", fit);
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => view(b.dataset.v);
+$("mode").onclick = () => { stop(); only = null; assembled = !assembled; pin(null); show(true); };
+$("fit").onclick = fit; $("edges").onchange = $("glass").onchange = draw;
+$("axis").onchange = $("cut").oninput = () => { showCut(); draw(); };
+new ResizeObserver(draw).observe(canvas);
+
+// ---- live update ----
+// One model per conversation. The page stays on the one chosen; a change elsewhere is only said.
+let seen = "", offline = false, all = [], started = 0; const WAIT = $("msg").innerHTML, views = {}, known = {}; let news = new Set();
+const url = new URLSearchParams(location.search); let mine = url.get("s"), title = url.get("projet") || "";
+function look(id) {
+  if (box && meta.session !== undefined) views[meta.session] = { cam: { ...cam, target: [...cam.target] }, assembled, hidden: new Set(hidden), unseen: new Set(unseen) };
+  mine = id; title = ""; listed(); clearTimeout(timer); poll();
+}
+function listed() { // which one is shown, and what is in the list
+  const same = title && all.filter((s) => s.project === title && !s.pinned), now = all.find((s) => s.id === mine);
+  if (!mine && !title && all.length) mine = (all.find((s) => !s.pinned) || all[0]).id; // the last changed
+  else if (same && same.length && (!now || !now.pinned && !now.open && same[0] !== now && same[0].open)) mine = (same.find((s) => s.open) || same[0]).id; // the conversation was started again
+  const me = all.find((s) => s.id === mine); if (me) title = me.project;
+  const q = new URLSearchParams(); if (mine) q.set("s", mine); if (title) q.set("projet", title);
+  if (location.search !== (q.size ? "?" + q : "")) history.replaceState(null, "", q.size ? "?" + q : "/");
+  for (const s of all) { if (s.id === mine) news.delete(s.id); else if (known.first && !s.pinned && known[s.id] !== s.version) news.add(s.id); known[s.id] = s.version; }
+  news = new Set([...news].filter((id) => all.some((s) => s.id === id))); known.first = true;
+  $("models").hidden = all.length < (me ? 2 : 1);
+  const text = (s) => s.pinned ? tx("Mock-up: {0}", s.label) : s.label + (all.some((o) => o !== s && o.label === s.label) ? ` (${s.time})` : "") + (s.open ? "" : tx(", closed")) + (news.has(s.id) ? tx(" ● changed") : "");
+  const rows = [...(me ? [] : [["", tx("waiting…")]]), ...all.map((s) => [s.id, text(s)])].sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })), w = $("which"), key = JSON.stringify(rows);
+  if (w.dataset.key !== key) { w.dataset.key = key; w.replaceChildren(...rows.map(([id, t]) => new Option(t, id))); }
+  w.value = me ? mine : "";
+  const other = all.find((s) => news.has(s.id)); $("news").hidden = !other;
+  if (other) { $("news").textContent = "● " + other.label + tx(" changed"); $("news").title = tx("See this model"); $("news").onclick = () => look(other.id); }
+  document.title = me ? `${me.label} · IngeniForge` : tx("IngeniForge: 3D view");
+  return me;
+}
+$("which").onchange = (e) => { if (e.target.value) look(e.target.value); };
+let timer = 0, turn = 0;
+async function poll() {
+  const t = ++turn;
+  try {
+    const v = await (await fetch("/version" + (mine ? "?s=" + encodeURIComponent(mine) : ""))).json(); if (t !== turn) return;
+    if (started !== v.started) { started = v.started; news.clear(); delete known.first; }
+    all = v.sessions; const at = mine; const me = listed(), key = me && [v.started, me.id, me.version].join(":");
+    if (me && key !== seen && !(drag && drag.grab)) {
+      const m = await (await fetch("/model?s=" + encodeURIComponent(me.id))).json(); if (t !== turn) return;
+      const other = meta.session !== m.session, was = other && views[m.session]; if (other) { pin(null); hidden = new Set(); unseen = new Set(); only = null; }
+      lists = {}; listsKey = ""; load(m); seen = key;
+      if (was) { hidden = was.hidden; unseen = was.unseen; assembled = was.assembled && (m.instances || []).length > 0; show(false); Object.assign(cam, was.cam); draw(); }
+    }
+    if (me && me.id === at) heard(v.lists);
+    if (offline) { offline = false; $("msg").innerHTML = WAIT; } $("msg").hidden = !!model.length;
+  } catch (err) {
+    if (t !== turn) return;
+    offline = true; document.title = tx("(disconnected) IngeniForge"); $("msg").hidden = false;
+    $("msg").textContent = tx("Disconnected. It will come back by itself as soon as Claude uses the tools, or run: ingeniforge view");
+  }
+  timer = setTimeout(poll, 400);
+}
+poll();
+</script>
+</body>
+</html>

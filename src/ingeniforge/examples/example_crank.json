@@ -1,0 +1,535 @@
+{
+ "kind": "ingeniforge-save",
+ "version": 2,
+ "units": "mm",
+ "named": true,
+ "parameters": {
+  "turn": {
+   "value": 50,
+   "unit": "deg",
+   "about": "angle of the crank",
+   "min": 0,
+   "max": 360
+  },
+  "radius": {
+   "value": 18,
+   "unit": "mm",
+   "about": "axle to crank pin: the slide moves by twice this",
+   "min": 10,
+   "max": 22
+  },
+  "length": {
+   "value": 65,
+   "unit": "mm",
+   "about": "length of the rod, pin to pin",
+   "min": 60,
+   "max": 75
+  },
+  "gap": {
+   "value": 0.2,
+   "unit": "mm",
+   "about": "clearance around what moves",
+   "min": 0.1,
+   "max": 0.5
+  }
+ },
+ "about": {
+  "title": "Crank and slider",
+  "text": "Four printed parts. Turn the crank with the parameter turn, or pull it in the 3D view: the rod and the slide follow.",
+  "notes": [
+   {
+    "on": "crank_1",
+    "text": "Turns all the way round."
+   },
+   {
+    "on": "slide_1",
+    "text": "Guided by the two rails."
+   }
+  ]
+ },
+ "looks": {
+  "base": {
+   "color": "#d8dadd",
+   "finish": "satin"
+  },
+  "crank": {
+   "color": "#e07a2f",
+   "finish": "satin"
+  },
+  "rod": {
+   "color": "#3d6fb4",
+   "finish": "satin"
+  },
+  "slide": {
+   "color": "#4f9a5b",
+   "finish": "satin"
+  }
+ },
+ "project": "Example: crank and slider",
+ "pose": [
+  [
+   "crank_1",
+   "angle",
+   50.0,
+   50.0
+  ],
+  [
+   "rod_1",
+   "angle",
+   -60.0,
+   -62.247520640448386
+  ],
+  [
+   "slide_1",
+   "slide",
+   75.0,
+   40.09079563647383
+  ]
+ ],
+ "steps": [
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "base",
+    "mode": "new",
+    "base_center": [
+     35,
+     0,
+     -4
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "size": {
+     "x": 150,
+     "y": 70
+    }
+   },
+   "feature": "plate",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "base",
+    "mode": "add",
+    "base_center": [
+     0,
+     0,
+     -1
+    ],
+    "direction": "+Z",
+    "distance": 5.5,
+    "radius": 4.0
+   },
+   "feature": "axle",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "base",
+    "mode": "add",
+    "base_center": [
+     75,
+     "1 * (10 + gap + 3)",
+     -1
+    ],
+    "direction": "+Z",
+    "distance": 6,
+    "size": {
+     "x": 66,
+     "y": 6
+    }
+   },
+   "feature": "rail_left",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "base",
+    "mode": "add",
+    "base_center": [
+     75,
+     "-1 * (10 + gap + 3)",
+     -1
+    ],
+    "direction": "+Z",
+    "distance": 6,
+    "size": {
+     "x": 66,
+     "y": 6
+    }
+   },
+   "feature": "rail_right",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "crank",
+    "mode": "new",
+    "base_center": [
+     0,
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 5,
+    "radius": "(2 * radius + 14) / 2"
+   },
+   "feature": "disc",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "crank",
+    "mode": "cut",
+    "base_center": [
+     0,
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 5,
+    "radius": "(8 + 2 * gap) / 2"
+   },
+   "feature": "bore",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "crank",
+    "mode": "add",
+    "base_center": [
+     "radius",
+     0,
+     4
+    ],
+    "direction": "+Z",
+    "distance": 5.5,
+    "radius": 3.0
+   },
+   "feature": "pin",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "rod",
+    "mode": "new",
+    "base_center": [
+     0,
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "radius": 7.0
+   },
+   "feature": "big_end",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "rod",
+    "mode": "add",
+    "base_center": [
+     "length",
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "radius": 7.0
+   },
+   "feature": "small_end",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "rod",
+    "mode": "add",
+    "base_center": [
+     "length / 2",
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "size": {
+     "x": "length",
+     "y": 8
+    }
+   },
+   "feature": "beam",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "rod",
+    "mode": "cut",
+    "base_center": [
+     0,
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "radius": "(6 + 2 * gap) / 2"
+   },
+   "feature": "big_hole",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "rod",
+    "mode": "cut",
+    "base_center": [
+     "length",
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 4,
+    "radius": "(6 + 2 * gap) / 2"
+   },
+   "feature": "small_hole",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "slide",
+    "mode": "new",
+    "base_center": [
+     0,
+     0,
+     0
+    ],
+    "direction": "+Z",
+    "distance": 5,
+    "size": {
+     "x": 24,
+     "y": 20
+    }
+   },
+   "feature": "block",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "slide",
+    "mode": "add",
+    "base_center": [
+     0,
+     0,
+     4
+    ],
+    "direction": "+Z",
+    "distance": 5.5,
+    "radius": 3.0
+   },
+   "feature": "pin_2",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "base",
+    "name": "base_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "crank",
+    "name": "crank_1",
+    "joint": {
+     "type": "revolute",
+     "against": [
+      "disc.bottom",
+      "base_1:plate.top"
+     ],
+     "axis": [
+      "bore.side",
+      "base_1:axle.side"
+     ],
+     "angle": "turn"
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "rod",
+    "name": "rod_1",
+    "joint": {
+     "type": "revolute",
+     "against": [
+      "big_end.bottom",
+      "crank_1:disc.top"
+     ],
+     "axis": [
+      "big_hole.side",
+      "crank_1:pin.side"
+     ],
+     "angle": -60
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "slide",
+    "name": "slide_1",
+    "joint": {
+     "type": "slider",
+     "against": [
+      "block.bottom",
+      "base_1:plate.top"
+     ],
+     "direction": "+X",
+     "slide": 75
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_joint",
+   "args": {
+    "joint": {
+     "type": "revolute",
+     "against": [
+      "rod_1:big_end.bottom",
+      "slide_1:block.top"
+     ],
+     "axis": [
+      "rod_1:small_hole.side",
+      "slide_1:pin_2.side"
+     ]
+    },
+    "name": "link_1"
+   },
+   "feature": null,
+   "filled": []
+  }
+ ],
+ "waiting": [],
+ "parts": {
+  "base": {
+   "volume": 46186.195,
+   "bbox": {
+    "min": [
+     -40.0,
+     -35.0,
+     -4.0
+    ],
+    "max": [
+     110.0,
+     35.0,
+     5.0
+    ],
+    "size": [
+     150.0,
+     70.0,
+     9.0
+    ],
+    "center": [
+     35.0,
+     0.0,
+     0.5
+    ]
+   }
+  },
+  "crank": {
+   "volume": 9667.623,
+   "bbox": {
+    "min": [
+     -25.0,
+     -25.0,
+     0.0
+    ],
+    "max": [
+     25.0,
+     25.0,
+     9.5
+    ],
+    "size": [
+     50.0,
+     50.0,
+     9.5
+    ],
+    "center": [
+     0.0,
+     0.0,
+     4.75
+    ]
+   }
+  },
+  "rod": {
+   "volume": 2631.887,
+   "bbox": {
+    "min": [
+     -7.0,
+     -7.0,
+     0.0
+    ],
+    "max": [
+     72.0,
+     7.0,
+     4.0
+    ],
+    "size": [
+     79.0,
+     14.0,
+     4.0
+    ],
+    "center": [
+     32.5,
+     0.0,
+     2.0
+    ]
+   }
+  },
+  "slide": {
+   "volume": 2527.235,
+   "bbox": {
+    "min": [
+     -12.0,
+     -10.0,
+     0.0
+    ],
+    "max": [
+     12.0,
+     10.0,
+     9.5
+    ],
+    "size": [
+     24.0,
+     20.0,
+     9.5
+    ],
+    "center": [
+     0.0,
+     0.0,
+     4.75
+    ]
+   }
+  }
+ }
+}

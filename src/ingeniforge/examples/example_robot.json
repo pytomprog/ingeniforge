@@ -1,0 +1,7565 @@
+{
+ "kind": "ingeniforge-save",
+ "version": 2,
+ "units": "mm",
+ "named": true,
+ "parameters": {
+  "d_wheel": {
+   "value": 65,
+   "unit": "mm",
+   "about": "diameter of the wheels",
+   "min": 62,
+   "max": 80
+  },
+  "w_wheel": {
+   "value": 26,
+   "unit": "mm",
+   "about": "width of the wheels"
+  },
+  "x_motor": {
+   "value": 35,
+   "unit": "mm",
+   "about": "middle of the robot to middle of a motor",
+   "min": 33,
+   "max": 37
+  },
+  "y_sensors": {
+   "value": 80,
+   "unit": "mm",
+   "about": "distance from the axle of the wheels to the sensors",
+   "min": 78,
+   "max": 110
+  },
+  "gap_sensors": {
+   "value": 4,
+   "unit": "mm",
+   "about": "height of the sensors above the ground",
+   "min": 2,
+   "max": 6
+  },
+  "ep": {
+   "value": 3,
+   "unit": "mm",
+   "about": "thickness of the plates",
+   "min": 2,
+   "max": 5
+  },
+  "z_plate": {
+   "value": "d_wheel / 2 - 11.15 - ep",
+   "unit": "mm",
+   "about": "underside of the lower plate"
+  },
+  "h_spacer": {
+   "value": 30,
+   "unit": "mm",
+   "about": "distance between the two plates",
+   "min": 25,
+   "max": 40
+  },
+  "y_battery_box": {
+   "value": -22,
+   "unit": "mm",
+   "about": "position of the battery (balance)",
+   "min": -27,
+   "max": -17
+  },
+  "h_posts": {
+   "value": 10,
+   "unit": "mm",
+   "about": "free height under the board, for the wires; h_spacer must be at least h_posts + 20",
+   "min": 5,
+   "max": 14
+  }
+ },
+ "materials": {
+  "motor": {
+   "status": "buy",
+   "title": "TT geared motor 1:48, double shaft",
+   "role": "Drives a wheel",
+   "parts": [
+    "motor",
+    "axle_motor"
+   ],
+   "mass": 30.6,
+   "url": "https://docs.sunfounder.com/projects/zeus-car/en/latest/hardware/cpn_tt_motor_xh.html",
+   "datasheet": "https://docs.sunfounder.com/projects/zeus-car/en/latest/hardware/cpn_tt_motor_xh.html",
+   "detailed": true,
+   "cad_source": "SunFounder drawing (single shaft version); shapes of the rear motor estimated",
+   "note": "Measure the holes: if they are 2.8, drill them to 3."
+  },
+  "wheel": {
+   "status": "buy",
+   "title": "65 mm wheel for TT motor, with tyre",
+   "role": "Driven wheel",
+   "parts": [
+    "wheel",
+    "tyre"
+   ],
+   "mass": 34,
+   "price": 2.6,
+   "url": "https://funduino.com/en/products/65mm-rim-wheel-tire-for-tt-gear-motors",
+   "supplier": "Funduino",
+   "detailed": true,
+   "cad_source": "Dimensions from sellers; spokes and grooves estimated",
+   "note": "Measure the real diameter, then set d_wheel."
+  },
+  "sensors": {
+   "status": "buy",
+   "title": "Bar of 8 sensors QTR-8A",
+   "role": "Sees the line",
+   "reference": "Pololu 960",
+   "mass": 3.1,
+   "price": 12.95,
+   "currency": "USD",
+   "url": "https://www.pololu.com/product/960",
+   "detailed": true,
+   "cad_source": "Pololu drawing; small components estimated"
+  },
+  "caster": {
+   "status": "buy",
+   "title": "Ball caster 3/8\"",
+   "role": "Third support, at the front",
+   "reference": "Pololu 950",
+   "parts": [
+    "caster",
+    "caster_ball"
+   ],
+   "mass": 0.8,
+   "price": 2.95,
+   "currency": "USD",
+   "url": "https://www.pololu.com/product/950",
+   "datasheet": "https://www.pololu.com/file/0J1636/pololu-ball-caster-with-0-375in-ball.pdf",
+   "detailed": true,
+   "cad_source": "Pololu drawing; room for the screw heads estimated",
+   "note": "The screws sold with it (about 11 mm) are too short: take M2x16.",
+   "simple_because": "The ball really is a sphere; the cage is detailed."
+  },
+  "board": {
+   "status": "buy",
+   "title": "Perforated board 40 x 50, 2.54 pitch",
+   "role": "Carries the electronics",
+   "mass": 5,
+   "detailed": true,
+   "cad_source": "Usual dimensions; mounting holes chosen",
+   "note": "Drill the 4 holes at 33 x 44.5. Estimated mass."
+  },
+  "header_female": {
+   "status": "buy",
+   "title": "Female header, 15 contacts, 2.54 pitch",
+   "role": "Lets the Nano be unplugged",
+   "mass": 1.5,
+   "detailed": true,
+   "cad_source": "Usual dimensions, 8.5 high",
+   "note": "Estimated mass."
+  },
+  "nano": {
+   "status": "buy",
+   "title": "Arduino Nano (USB Mini-B)",
+   "role": "Brain of the robot",
+   "mass": 7,
+   "datasheet": "https://docs.arduino.cc/learn/hardware/nano-pcb-guide/",
+   "detailed": true,
+   "cad_source": "Arduino guide; holes and components estimated",
+   "note": "Do not solder the 6 ICSP pins: about 1.9 mm is left above."
+  },
+  "driver": {
+   "status": "buy",
+   "title": "Motor driver DRV8833",
+   "role": "Feeds the two motors",
+   "reference": "Adafruit 3297",
+   "mass": 1.5,
+   "price": 5.95,
+   "currency": "USD",
+   "url": "https://www.adafruit.com/product/3297",
+   "detailed": true,
+   "cad_source": "Adafruit size; holes and pins estimated from photos"
+  },
+  "regulator": {
+   "status": "buy",
+   "title": "5 V regulator S9V11F5",
+   "role": "Feeds the Nano and the sensors",
+   "reference": "Pololu 2836",
+   "mass": 0.5,
+   "price": 6.95,
+   "currency": "USD",
+   "url": "https://www.pololu.com/product/2836",
+   "detailed": true,
+   "cad_source": "Pololu size; components estimated",
+   "note": "Check the price again. Estimated mass."
+  },
+  "battery_box": {
+   "status": "buy",
+   "title": "Holder for 4 AA cells, with switch",
+   "role": "Power supply",
+   "reference": "Pololu 1159",
+   "parts": [
+    "battery_box",
+    "cover_batteries"
+   ],
+   "mass": 34,
+   "price": 4.34,
+   "currency": "USD",
+   "url": "https://www.pololu.com/product/1159",
+   "detailed": true,
+   "cad_source": "Pololu size and photos; inside estimated",
+   "note": "Cover underneath: remove the strap and the holder to change the cells."
+  },
+  "cell_aa": {
+   "status": "buy",
+   "title": "AA cell or rechargeable",
+   "role": "Energy",
+   "mass": 27,
+   "detailed": true,
+   "cad_source": "Standard AA size",
+   "note": "Estimated mass (NiMH cell).",
+   "simple_because": "A cell is a cylinder with its terminal."
+  },
+  "strap": {
+   "status": "buy",
+   "title": "Hook-and-loop strap 20 mm",
+   "role": "Holds the cell holder",
+   "mass": 8,
+   "detailed": true,
+   "cad_source": "Drawn around the holder",
+   "note": "2 mm thick at most. Estimated mass."
+  },
+  "chassis": {
+   "status": "make",
+   "title": "Chassis",
+   "role": "Carries everything",
+   "process": "3D printing",
+   "material": "PLA",
+   "density": 1.24,
+   "detailed": true,
+   "note": "Posts of the board at 33 x 44.5."
+  },
+  "deck": {
+   "status": "make",
+   "title": "Top deck",
+   "role": "Carries the cells",
+   "process": "3D printing",
+   "material": "PLA",
+   "density": 1.24,
+   "detailed": true
+  },
+  "support_sensors": {
+   "status": "make",
+   "title": "Sensor bracket",
+   "role": "Holds the sensor bar near the ground",
+   "process": "3D printing",
+   "material": "PLA",
+   "density": 1.24,
+   "detailed": true
+  },
+  "shim_caster": {
+   "status": "make",
+   "title": "Shim of the caster",
+   "role": "Puts the caster at the right height",
+   "process": "3D printing",
+   "material": "PLA",
+   "density": 1.24,
+   "detailed": true,
+   "note": "8.25 high for a caster of 10.1.",
+   "simple_because": "It really is a block with two holes."
+  },
+  "spacer": {
+   "status": "make",
+   "title": "Spacer 30 mm",
+   "role": "Keeps the two plates apart",
+   "process": "3D printing",
+   "material": "PLA",
+   "density": 1.24,
+   "detailed": true,
+   "simple_because": "It really is a straight tube."
+  },
+  "washers": {
+   "status": "buy",
+   "title": "2 M3 washers of 0.5",
+   "role": "Set the height of the sensors",
+   "mass": 0.24,
+   "detailed": true,
+   "simple_because": "Two flat washers stacked are a plain ring.",
+   "note": "Plan 8 of them for the adjustment."
+  },
+  "screw_m3x25": {
+   "status": "buy",
+   "title": "M3x25 screw, domed head",
+   "role": "Holds a motor",
+   "mass": 1.5,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "screw_m3x12": {
+   "status": "buy",
+   "title": "M3x12 screw",
+   "role": "Holds the sensor bracket",
+   "mass": 1.1,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "screw_m3x6": {
+   "status": "buy",
+   "title": "M3x6 screw",
+   "role": "Holds the board",
+   "mass": 0.7,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "screw_m2x8": {
+   "status": "buy",
+   "title": "M2x8 screw",
+   "role": "Holds the sensor bar",
+   "mass": 0.25,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "screw_m2x16": {
+   "status": "buy",
+   "title": "M2x16 screw",
+   "role": "Holds the caster",
+   "mass": 0.5,
+   "detailed": true,
+   "cad_source": "Standard dimensions",
+   "note": "No longer: 0.35 mm under the solder."
+  },
+  "nut_m3": {
+   "status": "buy",
+   "title": "M3 nut",
+   "role": "Hardware",
+   "mass": 0.36,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "nut_m2": {
+   "status": "buy",
+   "title": "M2 nut",
+   "role": "Screws of the caster",
+   "mass": 0.13,
+   "detailed": true,
+   "cad_source": "Standard dimensions"
+  },
+  "leads": {
+   "status": "buy",
+   "title": "Flexible wires: AWG 24, 28 and 30",
+   "role": "Electrical connections",
+   "quantity": 1,
+   "note": "The red and black wires of the cells are those of the holder (AWG 24, 152 mm)."
+  },
+  "screw_m3x40": {
+   "status": "buy",
+   "title": "M3x40 screw",
+   "mass": 2.5,
+   "note": "Estimated mass. Stands out by 1.6 under the nut.",
+   "detailed": true
+  }
+ },
+ "about": {
+  "title": "Line follower robot · detailed components",
+  "text": "Two driven wheels and a ball at the front; eight sensors read the line. 147.4 wide, 120.5 long, 76.35 high, about 418 g without the wires. An example made with IngeniForge in December 2026: it has not been built, and prices have changed since.",
+  "strengths": [
+   "No overlap between the 64 instances",
+   "Wheels free for a full turn",
+   "The Nano can be unplugged"
+  ],
+  "weaknesses": [
+   "Cells: remove the strap and the holder to change them",
+   "Several dimensions of components are estimated, to measure",
+   "Strength not computed"
+  ],
+  "notes": [
+   {
+    "on": "board_1",
+    "text": "Board raised: 10 mm free below for the wires."
+   },
+   {
+    "on": "spacer_3",
+    "text": "Spacers of 30, M3x40 screws."
+   },
+   {
+    "on": "driver_1",
+    "text": "Battery on the terminal block, not on VM. Do not solder the 2 jumpers at the back."
+   },
+   {
+    "on": "nano_1",
+    "text": "Do not solder the ICSP pins: 1.86 mm under the deck."
+   },
+   {
+    "on": "battery_box_1",
+    "text": "Wires of the holder (152 mm): do not shorten them before a trial."
+   }
+  ]
+ },
+ "looks": {
+  "motor": {
+   "color": "#f2f2ee",
+   "finish": "satin"
+  },
+  "motor:motor_130": {
+   "color": "#b9bcc0",
+   "finish": "metal"
+  },
+  "motor:motor_130.back": {
+   "color": "#f2f2ee",
+   "finish": "satin"
+  },
+  "motor:bearing_motor": {
+   "color": "#1c1c1e",
+   "finish": "satin"
+  },
+  "motor:body.front": {
+   "color": "#1c1c1e",
+   "finish": "satin"
+  },
+  "motor:lug_motor": {
+   "color": "#c58a4a",
+   "finish": "metal"
+  },
+  "motor:tip_shaft_motor": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "axle_motor": {
+   "color": "#f2f2ee",
+   "finish": "satin"
+  },
+  "wheel": {
+   "color": "#f57c14",
+   "finish": "satin"
+  },
+  "tyre": {
+   "color": "#f3e9e4",
+   "finish": "satin",
+   "opacity": 0.55
+  },
+  "sensors": {
+   "color": "#b3201f",
+   "finish": "satin"
+  },
+  "sensors:eye": {
+   "color": "#18181a",
+   "finish": "satin"
+  },
+  "sensors:lens": {
+   "color": "#3a3440",
+   "finish": "glossy"
+  },
+  "sensors:lens_2": {
+   "color": "#3a3440",
+   "finish": "glossy"
+  },
+  "sensors:transistor_sensors": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "sensors:resistor_sensors": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "sensors:pad_sensors": {
+   "color": "#c9ccd0",
+   "finish": "metal"
+  },
+  "caster": {
+   "color": "#18181a",
+   "finish": "satin"
+  },
+  "caster_ball": {
+   "color": "#f4f4f2",
+   "finish": "glossy"
+  },
+  "board": {
+   "color": "#1f6b45",
+   "finish": "satin"
+  },
+  "board:pad": {
+   "color": "#c9ccd0",
+   "finish": "metal"
+  },
+  "header_female": {
+   "color": "#18181a",
+   "finish": "matte"
+  },
+  "header_female:tail_female": {
+   "color": "#c9ccd0",
+   "finish": "metal"
+  },
+  "nano": {
+   "color": "#0f6a80",
+   "finish": "satin"
+  },
+  "nano:bar_nano": {
+   "color": "#18181a",
+   "finish": "matte"
+  },
+  "nano:pin_nano": {
+   "color": "#d4af55",
+   "finish": "metal"
+  },
+  "nano:usb_mini": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "nano:opening_usb": {
+   "color": "#2a2a2c",
+   "finish": "matte"
+  },
+  "nano:atmega328": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "nano:chip_usb": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "nano:button_reset": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "nano:push_reset": {
+   "color": "#f0f0ee",
+   "finish": "satin"
+  },
+  "nano:led_nano": {
+   "color": "#f3efd2",
+   "finish": "glossy"
+  },
+  "nano:hole_icsp": {
+   "color": "#d4af55",
+   "finish": "metal"
+  },
+  "driver": {
+   "color": "#1c62a8",
+   "finish": "satin"
+  },
+  "driver:bar_driver": {
+   "color": "#18181a",
+   "finish": "matte"
+  },
+  "driver:pin_driver": {
+   "color": "#d4af55",
+   "finish": "metal"
+  },
+  "driver:terminals": {
+   "color": "#2a62b8",
+   "finish": "satin"
+  },
+  "driver:inlet_lead": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "driver:screw_terminals": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "driver:chip_drv8833": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "driver:capacitor_driver": {
+   "color": "#b89468",
+   "finish": "satin"
+  },
+  "regulator": {
+   "color": "#1d7a4a",
+   "finish": "satin"
+  },
+  "regulator:bar_regulator": {
+   "color": "#18181a",
+   "finish": "matte"
+  },
+  "regulator:pin_regulator": {
+   "color": "#d4af55",
+   "finish": "metal"
+  },
+  "regulator:coil_regulator": {
+   "color": "#55575a",
+   "finish": "satin"
+  },
+  "regulator:chip_regulator": {
+   "color": "#1c1c1e",
+   "finish": "matte"
+  },
+  "battery_box": {
+   "color": "#232427",
+   "finish": "matte"
+  },
+  "battery_box:spring_a": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "battery_box:spring_b": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "battery_box:contact_a": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "battery_box:contact_b": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "battery_box:lead_red_one": {
+   "color": "#c81e1e",
+   "finish": "satin"
+  },
+  "battery_box:lead_noir": {
+   "color": "#111113",
+   "finish": "satin"
+  },
+  "cover_batteries": {
+   "color": "#232427",
+   "finish": "matte"
+  },
+  "cell_aa": {
+   "color": "#2f8f5b",
+   "finish": "glossy"
+  },
+  "cell_aa:terminal_plus": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "strap": {
+   "color": "#141416",
+   "finish": "matte"
+  },
+  "washers": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m3x40": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m3x25": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m3x12": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m3x6": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m2x8": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "screw_m2x16": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "nut_m3": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  },
+  "nut_m2": {
+   "color": "#c4c6c9",
+   "finish": "metal"
+  }
+ },
+ "circuit": {
+  "components": {
+   "batteries": {
+    "title": "4 AA cells + switch",
+    "instance": "battery_box_1",
+    "material": "battery_box",
+    "source": "pololu.com/product/1159; 4 new alkaline cells 6.4 V, empty rechargeable ones 4 V",
+    "battery": {
+     "chemistry": "alkaline"
+    },
+    "note": "The switch of the holder cuts the +. Its wires: 6 inches (152 mm), AWG 24. Maximum current of the switch and the cells: not given by Pololu.",
+    "pins": {
+     "+": {
+      "role": "power_out",
+      "volts": [
+       4,
+       6.4
+      ],
+      "at": "lead_red_one.end"
+     },
+     "-": {
+      "role": "ground",
+      "at": "lead_noir.2.end"
+     }
+    }
+   },
+   "driver": {
+    "title": "DRV8833 Adafruit 3297",
+    "instance": "driver_1",
+    "material": "driver",
+    "source": "learn.adafruit.com/adafruit-drv8833-dc-stepper-motor-driver-breakout-board/pinouts",
+    "through": [
+     [
+      "V+",
+      "VM"
+     ],
+     [
+      "V-",
+      "GND"
+     ]
+    ],
+    "pins": {
+     "V+": {
+      "role": "passive",
+      "at": "inlets_leads.2.bottom",
+      "note": "VMotor + terminal, protected against reversal",
+      "out": "-Y"
+     },
+     "V-": {
+      "role": "ground",
+      "at": "inlet_lead.bottom",
+      "note": "VMotor - terminal",
+      "out": "-Y"
+     },
+     "VM": {
+      "role": "power_in",
+      "volts": [
+       2.7,
+       10.8
+      ],
+      "at": "pin_vm.bottom"
+     },
+     "GND": {
+      "role": "ground",
+      "at": "pins_driver.7.bottom"
+     },
+     "FLT": {
+      "role": "output",
+      "optional": true,
+      "at": "pins_driver.8.bottom",
+      "note": "Open collector, not used"
+     },
+     "BIN1": {
+      "role": "input",
+      "needs": "pwm",
+      "volts": [
+       0,
+       5.5
+      ],
+      "high_from": 2.7,
+      "at": "pins_driver.9.bottom"
+     },
+     "BIN2": {
+      "role": "input",
+      "needs": "pwm",
+      "volts": [
+       0,
+       5.5
+      ],
+      "high_from": 2.7,
+      "at": "pins_driver.10.bottom"
+     },
+     "SLP": {
+      "role": "input",
+      "needs": "digital_out",
+      "volts": [
+       0,
+       5.5
+      ],
+      "high_from": 2.7,
+      "at": "pins_driver.11.bottom"
+     },
+     "AIN2": {
+      "role": "input",
+      "needs": "pwm",
+      "volts": [
+       0,
+       5.5
+      ],
+      "high_from": 2.7,
+      "at": "pins_driver.12.bottom"
+     },
+     "AIN1": {
+      "role": "input",
+      "needs": "pwm",
+      "volts": [
+       0,
+       5.5
+      ],
+      "high_from": 2.7,
+      "at": "pin_ain1.bottom"
+     },
+     "AOUT1": {
+      "role": "power_out",
+      "from": "VM",
+      "max_current": 1000,
+      "at": "pins_driver.6.top"
+     },
+     "AOUT2": {
+      "role": "power_out",
+      "from": "VM",
+      "max_current": 1000,
+      "at": "pins_driver.5.top"
+     },
+     "BOUT2": {
+      "role": "power_out",
+      "from": "VM",
+      "max_current": 1000,
+      "at": "pins_driver.4.top"
+     },
+     "BOUT1": {
+      "role": "power_out",
+      "from": "VM",
+      "max_current": 1000,
+      "at": "pins_driver.3.top"
+     },
+     "AS": {
+      "role": "passive",
+      "optional": true,
+      "at": "pins_driver.2.bottom"
+     },
+     "BS": {
+      "role": "passive",
+      "optional": true,
+      "at": "pin_driver.bottom"
+     }
+    },
+    "mounted_on": "board_1",
+    "note": "Current limit as sold: 1 A per motor (0.2 V / 0.2 ohm). Do not solder the two jumpers at the back, they remove it. Battery on the terminal block (protected against reversal), never on VM."
+   },
+   "regulator": {
+    "title": "5 V regulator S9V11F5",
+    "instance": "regulator_1",
+    "material": "regulator",
+    "source": "pololu.com/product/2836",
+    "pins": {
+     "VIN": {
+      "role": "power_in",
+      "volts": [
+       3,
+       16
+      ],
+      "at": "pins_regulator.3.bottom"
+     },
+     "GND": {
+      "role": "ground",
+      "at": "pins_regulator.2.bottom"
+     },
+     "VOUT": {
+      "role": "power_out",
+      "from": "VIN",
+      "volts": 5,
+      "max_current": 1500,
+      "efficiency": 0.85,
+      "at": "pin_regulator.bottom",
+      "note": "700 mA when it starts"
+     }
+    },
+    "mounted_on": "board_1"
+   },
+   "nano": {
+    "title": "Arduino Nano",
+    "instance": "nano_1",
+    "material": "nano",
+    "source": "docs.arduino.cc/hardware/nano; direction: USB to the front",
+    "pins": {
+     "D13": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_2:tail_female.bottom"
+     },
+     "3V3": {
+      "role": "power_out",
+      "volts": 3.3,
+      "optional": true,
+      "at": "header_female_2:tails_females.2.bottom"
+     },
+     "REF": {
+      "role": "passive",
+      "optional": true,
+      "at": "header_female_2:tails_females.3.bottom"
+     },
+     "A0": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_2:tails_females.4.bottom"
+     },
+     "A1": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_2:tails_females.5.bottom"
+     },
+     "A2": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_2:tails_females.6.bottom"
+     },
+     "A3": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_2:tails_females.7.bottom"
+     },
+     "A4": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out",
+       "sda"
+      ],
+      "at": "header_female_2:tails_females.8.bottom"
+     },
+     "A5": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in",
+       "digital_in",
+       "digital_out",
+       "scl"
+      ],
+      "at": "header_female_2:tails_females.9.bottom"
+     },
+     "A6": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in"
+      ],
+      "at": "header_female_2:tails_females.10.bottom"
+     },
+     "A7": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "analog_in"
+      ],
+      "at": "header_female_2:tails_females.11.bottom"
+     },
+     "5V": {
+      "role": "power_in",
+      "volts": [
+       4.5,
+       5.5
+      ],
+      "draws": 30,
+      "estimated": true,
+      "at": "header_female_2:tails_females.12.bottom"
+     },
+     "RST": {
+      "role": "input",
+      "optional": true,
+      "at": "header_female_2:tails_females.13.bottom"
+     },
+     "GND": {
+      "role": "ground",
+      "at": "header_female_2:tails_females.14.bottom"
+     },
+     "VIN": {
+      "role": "power_in",
+      "volts": [
+       7,
+       12
+      ],
+      "optional": true,
+      "at": "header_female_2:tails_females.15.bottom"
+     },
+     "D12": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_1:tail_female.bottom"
+     },
+     "D11": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm"
+      ],
+      "at": "header_female_1:tails_females.2.bottom"
+     },
+     "D10": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm"
+      ],
+      "at": "header_female_1:tails_females.3.bottom"
+     },
+     "D9": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm"
+      ],
+      "at": "header_female_1:tails_females.4.bottom"
+     },
+     "D8": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_1:tails_females.5.bottom"
+     },
+     "D7": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_1:tails_females.6.bottom"
+     },
+     "D6": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm"
+      ],
+      "at": "header_female_1:tails_females.7.bottom"
+     },
+     "D5": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm"
+      ],
+      "at": "header_female_1:tails_females.8.bottom"
+     },
+     "D4": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out"
+      ],
+      "at": "header_female_1:tails_females.9.bottom"
+     },
+     "D3": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "pwm",
+       "interrupt"
+      ],
+      "at": "header_female_1:tails_females.10.bottom"
+     },
+     "D2": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "interrupt"
+      ],
+      "at": "header_female_1:tails_females.11.bottom"
+     },
+     "GND2": {
+      "role": "ground",
+      "at": "header_female_1:tails_females.12.bottom"
+     },
+     "RST2": {
+      "role": "input",
+      "optional": true,
+      "at": "header_female_1:tails_females.13.bottom"
+     },
+     "RX0": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "rx"
+      ],
+      "at": "header_female_1:tails_females.14.bottom"
+     },
+     "TX1": {
+      "role": "io",
+      "volts": 5,
+      "can": [
+       "digital_in",
+       "digital_out",
+       "tx"
+      ],
+      "at": "header_female_1:tails_females.15.bottom"
+     }
+    },
+    "mounted_on": "board_1"
+   },
+   "sensors": {
+    "title": "Sensor bar QTR-8A",
+    "instance": "sensors_1",
+    "material": "sensors",
+    "source": "pololu.com/docs/0J12 (back of the board, row of 11)",
+    "note": "Do not join the two 3.3V BYPASS holes when used at 5 V.",
+    "pins": {
+     "1": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       -8.75,
+       -77.3,
+       7.07
+      ]
+     },
+     "2": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       -6.21,
+       -77.3,
+       7.07
+      ]
+     },
+     "3": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       -3.67,
+       -77.3,
+       7.07
+      ]
+     },
+     "4": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       -1.13,
+       -77.3,
+       7.07
+      ]
+     },
+     "5": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       1.41,
+       -77.3,
+       7.07
+      ]
+     },
+     "6": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       3.95,
+       -77.3,
+       7.07
+      ]
+     },
+     "7": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       6.49,
+       -77.3,
+       7.07
+      ]
+     },
+     "8": {
+      "role": "output",
+      "volts": 5,
+      "needs": "analog_in",
+      "at": [
+       9.03,
+       -77.3,
+       7.07
+      ]
+     },
+     "GND": {
+      "role": "ground",
+      "at": [
+       -16.37,
+       -77.3,
+       7.07
+      ]
+     },
+     "VCC": {
+      "role": "power_in",
+      "volts": [
+       3.3,
+       5.25
+      ],
+      "draws": 100,
+      "at": [
+       -13.83,
+       -77.3,
+       7.07
+      ],
+      "note": "Nominal 3.3 to 5 V"
+     },
+     "LEDON": {
+      "role": "input",
+      "optional": true,
+      "volts": [
+       0,
+       5
+      ],
+      "at": [
+       -11.29,
+       -77.3,
+       7.07
+      ],
+      "note": "Not connected: LEDs always on"
+     }
+    }
+   },
+   "motor_left": {
+    "title": "TT motor, left",
+    "instance": "motor_l",
+    "material": "motor",
+    "source": "docs.sunfounder.com (3-6 V, 150 mA without load); stall current 0.8 to 1.5 A from sellers, not confirmed",
+    "pins": {
+     "lower": {
+      "role": "load",
+      "volts": [
+       3,
+       6
+      ],
+      "draws": 150,
+      "peak": 1500,
+      "estimated": true,
+      "at": "lug_motor.left"
+     },
+     "upper": {
+      "role": "load",
+      "volts": [
+       3,
+       6
+      ],
+      "at": "lugs_motor.2.front"
+     }
+    }
+   },
+   "motor_right": {
+    "like": "motor_left",
+    "title": "TT motor, right",
+    "instance": "motor_r",
+    "material": "motor",
+    "pins": {
+     "lower": {
+      "role": "load",
+      "volts": [
+       3,
+       6
+      ],
+      "draws": 150,
+      "peak": 1500,
+      "estimated": true,
+      "at": "lug_motor.front"
+     },
+     "upper": {
+      "role": "load",
+      "volts": [
+       3,
+       6
+      ],
+      "at": "lugs_motor.2.right"
+     }
+    }
+   }
+  },
+  "wires": [
+   {
+    "from": "driver.AOUT1",
+    "to": "motor_left.upper",
+    "color": "yellow",
+    "section": "AWG 24"
+   },
+   {
+    "from": "driver.AOUT2",
+    "to": "motor_left.lower",
+    "color": "brown",
+    "section": "AWG 24"
+   },
+   {
+    "from": "driver.BOUT1",
+    "to": "motor_right.upper",
+    "color": "yellow",
+    "section": "AWG 24"
+   },
+   {
+    "from": "driver.BOUT2",
+    "to": "motor_right.lower",
+    "color": "brown",
+    "section": "AWG 24"
+   },
+   {
+    "from": "batteries.+",
+    "to": "driver.V+",
+    "color": "red",
+    "section": "AWG 24",
+    "group": "supply",
+    "length": 125,
+    "note": "Wire of the holder (6 inches, AWG 24): 125 mm are left once through the deck"
+   },
+   {
+    "from": "batteries.-",
+    "to": "driver.V-",
+    "color": "black",
+    "section": "AWG 24",
+    "group": "supply",
+    "length": 125,
+    "note": "Wire of the holder (6 inches, AWG 24): 125 mm are left once through the deck"
+   },
+   {
+    "from": "driver.VM",
+    "to": "regulator.VIN",
+    "color": "red",
+    "section": "AWG 24"
+   },
+   {
+    "from": "driver.GND",
+    "to": "regulator.GND",
+    "color": "black",
+    "section": "AWG 24"
+   },
+   {
+    "from": "regulator.VOUT",
+    "to": "nano.5V",
+    "color": "orange",
+    "section": "AWG 24"
+   },
+   {
+    "from": "regulator.GND",
+    "to": "nano.GND",
+    "color": "black",
+    "section": "AWG 24"
+   },
+   {
+    "from": "nano.D5",
+    "to": "driver.AIN1",
+    "color": "green"
+   },
+   {
+    "from": "nano.D6",
+    "to": "driver.AIN2",
+    "color": "green"
+   },
+   {
+    "from": "nano.D7",
+    "to": "driver.SLP",
+    "color": "white"
+   },
+   {
+    "from": "nano.D9",
+    "to": "driver.BIN2",
+    "color": "cyan"
+   },
+   {
+    "from": "nano.D10",
+    "to": "driver.BIN1",
+    "color": "cyan"
+   },
+   {
+    "from": "regulator.VOUT",
+    "to": "sensors.VCC",
+    "color": "orange",
+    "section": "AWG 28",
+    "group": "supply_sensors"
+   },
+   {
+    "from": "regulator.GND",
+    "to": "sensors.GND",
+    "color": "black",
+    "section": "AWG 28",
+    "group": "supply_sensors"
+   },
+   {
+    "from": "sensors.1",
+    "to": "nano.A7",
+    "color": "blue",
+    "group": "sensors_l"
+   },
+   {
+    "from": "sensors.2",
+    "to": "nano.A6",
+    "color": "purple",
+    "group": "sensors_l"
+   },
+   {
+    "from": "sensors.3",
+    "to": "nano.A5",
+    "color": "blue",
+    "group": "sensors_l"
+   },
+   {
+    "from": "sensors.4",
+    "to": "nano.A4",
+    "color": "purple",
+    "group": "sensors_l"
+   },
+   {
+    "from": "sensors.8",
+    "to": "nano.A3",
+    "color": "purple"
+   },
+   {
+    "from": "sensors.7",
+    "to": "nano.A2",
+    "color": "blue"
+   },
+   {
+    "from": "sensors.6",
+    "to": "nano.A1",
+    "color": "purple"
+   },
+   {
+    "from": "sensors.5",
+    "to": "nano.A0",
+    "color": "blue"
+   }
+  ],
+  "defaults": {
+   "type": "wire",
+   "style": "tidy",
+   "section": "AWG 30"
+  },
+  "keep_out": {
+   "ahead_robot": {
+    "box": {
+     "min": [
+      -60,
+      -130,
+      17.5
+     ],
+     "max": [
+      60,
+      -83,
+      100
+     ]
+    },
+    "note": "Nothing stands out ahead"
+   },
+   "above_front": {
+    "box": {
+     "min": [
+      -60,
+      -130,
+      46.4
+     ],
+     "max": [
+      60,
+      -58,
+      100
+     ]
+    },
+    "note": "Nothing above the deck at the front"
+   }
+  }
+ },
+ "project": "Example: line follower robot",
+ "steps": [
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "motor",
+    "mode": "new",
+    "base_center": [
+     "x_motor + 0.35",
+     -21.2,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 18.7,
+     "y": 64.4
+    },
+    "distance": 22.3
+   },
+   "feature": "body",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "base_center": [
+     "x_motor + 0.35",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": 3.6,
+    "distance": 19.7,
+    "symmetric": true
+   },
+   "feature": "shaft",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "wheel",
+    "mode": "new",
+    "base_center": [
+     "x_motor + 12.7",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": "d_wheel / 2 - 4",
+    "distance": "w_wheel"
+   },
+   "feature": "rim",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "wheel",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 12.7",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": 2.85,
+    "distance": "w_wheel"
+   },
+   "feature": "bore",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "new",
+    "base_center": [
+     0,
+     "(28 - y_sensors - 8) / 2",
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": "2 * x_motor + 18",
+     "y": "28 + y_sensors + 8"
+    },
+    "distance": "ep"
+   },
+   "feature": "plate",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "sensors",
+    "mode": "new",
+    "base_center": [
+     0,
+     "-y_sensors",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 74.9,
+     "y": 12.7
+    },
+    "distance": 1.57
+   },
+   "feature": "header",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "caster",
+    "mode": "new",
+    "base_center": [
+     0,
+     "20 - y_sensors",
+     2.8
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 12.1,
+     "y": 12.1
+    },
+    "distance": 7.3
+   },
+   "feature": "support",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "spacer",
+    "mode": "new",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "radius": 4,
+    "distance": "h_spacer"
+   },
+   "feature": "rod",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "new",
+    "base_center": [
+     0,
+     -23.5,
+     "z_plate + ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": "2 * x_motor + 18",
+     "y": 103
+    },
+    "distance": "ep"
+   },
+   "feature": "plate_tall",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "new",
+    "base_center": [
+     0,
+     "y_battery_box",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 65,
+     "y": 71
+    },
+    "distance": 20
+   },
+   "feature": "case",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "board",
+    "mode": "new",
+    "base_center": [
+     0,
+     -56.5,
+     "z_plate + ep + h_posts"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 40,
+     "y": 50
+    },
+    "distance": 1.6
+   },
+   "feature": "circuit",
+   "filled": []
+  },
+  {
+   "tool": "revolve_profile",
+   "args": {
+    "part": "caster",
+    "mode": "cut",
+    "profile": {
+     "plane": "XZ",
+     "offset": "20 - y_sensors",
+     "start": [
+      0,
+      -0.25
+     ],
+     "segments": [
+      {
+       "arc_to": [
+        0,
+        9.75
+       ],
+       "through": [
+        5,
+        4.75
+       ]
+      }
+     ]
+    },
+    "axis_point": [
+     0,
+     "20 - y_sensors",
+     0
+    ],
+    "axis_direction": "+Z"
+   },
+   "feature": "sphere",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "chassis",
+    "name": "chassis_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "motor",
+    "name": "motor_l"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "motor",
+    "name": "motor_r",
+    "position": [
+     "-2 * x_motor - 0.7",
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "wheel",
+    "name": "wheel_l",
+    "joint": {
+     "type": "revolute",
+     "against": [
+      "rim.left",
+      "motor_l:body.right"
+     ],
+     "axis": [
+      "bore.side",
+      "motor_l:shaft.side#2"
+     ],
+     "offset": 3,
+     "angle": 0
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "wheel",
+    "name": "wheel_r",
+    "joint": {
+     "type": "revolute",
+     "against": [
+      "rim.left",
+      "motor_r:body.left"
+     ],
+     "axis": [
+      "bore.side",
+      "motor_r:shaft.side#1"
+     ],
+     "offset": 3,
+     "angle": 0
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "sensors",
+    "name": "sensors_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "caster",
+    "name": "caster_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "board",
+    "name": "board_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "spacer",
+    "name": "spacer_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "spacer",
+    "position": [
+     "-2 * x_motor",
+     0,
+     0
+    ],
+    "name": "spacer_2"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "spacer",
+    "position": [
+     0,
+     -88,
+     0
+    ],
+    "name": "spacer_3"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "spacer",
+    "position": [
+     "-2 * x_motor",
+     -88,
+     0
+    ],
+    "name": "spacer_4"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "deck",
+    "name": "deck_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "battery_box",
+    "name": "battery_box_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "revolve_profile",
+   "args": {
+    "part": "caster_ball",
+    "mode": "new",
+    "profile": {
+     "plane": "XZ",
+     "offset": "20 - y_sensors",
+     "start": [
+      0,
+      0
+     ],
+     "segments": [
+      {
+       "arc_to": [
+        0,
+        9.5
+       ],
+       "through": [
+        4.75,
+        4.75
+       ]
+      }
+     ]
+    },
+    "axis_point": [
+     0,
+     "20 - y_sensors",
+     0
+    ],
+    "axis_direction": "+Z"
+   },
+   "feature": "globe",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "caster_ball",
+    "joint": {
+     "type": "ball",
+     "center": [
+      "globe.seg_1",
+      "caster_1:sphere.seg_1"
+     ]
+    },
+    "name": "caster_ball_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "add",
+    "base_center": [
+     "x_motor - 10.5",
+     -18,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 3,
+     "y": 24
+    },
+    "distance": 24.3
+   },
+   "feature": "flank_motor",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "chassis",
+    "mode": "add",
+    "profile": {
+     "plane": "XZ",
+     "offset": -30,
+     "start": [
+      "x_motor - 18",
+      "z_plate + ep"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        "x_motor - 12",
+        "z_plate + ep"
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 12",
+        "z_plate + ep + 18"
+       ]
+      }
+     ]
+    },
+    "side": "positive",
+    "distance": 3
+   },
+   "feature": "gusset",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "profile": {
+     "plane": "YZ",
+     "offset": "x_motor - 12.5",
+     "start": [
+      -21.8,
+      "d_wheel / 2 - 8.75"
+     ],
+     "segments": [
+      {
+       "arc_to": [
+        -18.4,
+        "d_wheel / 2 - 8.75"
+       ],
+       "through": [
+        -20.1,
+        "d_wheel / 2 - 10.45"
+       ]
+      },
+      {
+       "line_to": [
+        -18.4,
+        "d_wheel / 2 - 8"
+       ]
+      },
+      {
+       "arc_to": [
+        -21.8,
+        "d_wheel / 2 - 8"
+       ],
+       "through": [
+        -20.1,
+        "d_wheel / 2 - 6.3"
+       ]
+      }
+     ]
+    },
+    "side": "positive",
+    "distance": 4
+   },
+   "feature": "aperture_low",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "profile": {
+     "plane": "YZ",
+     "offset": "x_motor - 12.5",
+     "start": [
+      -21.8,
+      "d_wheel / 2 + 8"
+     ],
+     "segments": [
+      {
+       "arc_to": [
+        -18.4,
+        "d_wheel / 2 + 8"
+       ],
+       "through": [
+        -20.1,
+        "d_wheel / 2 + 6.3"
+       ]
+      },
+      {
+       "line_to": [
+        -18.4,
+        "d_wheel / 2 + 8.75"
+       ]
+      },
+      {
+       "arc_to": [
+        -21.8,
+        "d_wheel / 2 + 8.75"
+       ],
+       "through": [
+        -20.1,
+        "d_wheel / 2 + 10.45"
+       ]
+      }
+     ]
+    },
+    "side": "positive",
+    "distance": 4
+   },
+   "feature": "aperture_tall",
+   "filled": []
+  },
+  {
+   "tool": "hole",
+   "args": {
+    "part": "chassis",
+    "entry_point": [
+     "x_motor - 12",
+     -11.2,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "diameter": 5,
+    "depth": 3
+   },
+   "feature": "hole_lugpin",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     "x_motor - 15",
+     -20.1,
+     "z_plate + ep"
+    ],
+    "direction": "-Z",
+    "size": {
+     "x": 6,
+     "y": 8
+    },
+    "distance": 1
+   },
+   "feature": "clearance_nut",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 29
+   },
+   "feature": "flank_r",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 30
+   },
+   "feature": "gusset_r",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 31
+   },
+   "feature": "aperture_low_r",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 32
+   },
+   "feature": "aperture_tall_r",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 33
+   },
+   "feature": "lugpin_r",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "chassis",
+    "plane": "YZ",
+    "feature_step": 34
+   },
+   "feature": "clearance_r",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "chassis",
+    "mode": "add",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "radius": 3.5,
+    "distance": "h_posts"
+   },
+   "feature": "post_board",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "chassis",
+    "feature_step": 41,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 33,
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 44.5
+   },
+   "feature": "posts",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep + h_posts"
+    ],
+    "direction": "-Z",
+    "radius": 1.25,
+    "distance": "ep + h_posts"
+   },
+   "feature": "front_hole_board",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "chassis",
+    "feature_step": 43,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 33,
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 44.5
+   },
+   "feature": "holes_board",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     "-x_motor",
+     -66,
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "radius": 1.7,
+    "distance": "ep"
+   },
+   "feature": "hole_spacer",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "chassis",
+    "feature_step": 45,
+    "direction": "+X",
+    "count": 2,
+    "spacing": "2 * x_motor",
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 88
+   },
+   "feature": "holes_spacers",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "radius": 1.2,
+    "distance": "ep"
+   },
+   "feature": "hole_caster",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "chassis",
+    "feature_step": 47,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 13.5
+   },
+   "feature": "holes_caster",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "radius": 1.7,
+    "distance": "ep"
+   },
+   "feature": "hole_sensors",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "chassis",
+    "feature_step": 49,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 56
+   },
+   "feature": "holes_sensors",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "6.5 - y_sensors",
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 24,
+     "y": 6
+    },
+    "distance": "ep"
+   },
+   "feature": "way_cables",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "chassis",
+    "radius": 4,
+    "edges": [
+     "plate.left/plate.front",
+     "plate.right/plate.front",
+     "plate.left/plate.back",
+     "plate.right/plate.back"
+    ]
+   },
+   "feature": "corners",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "shim_caster",
+    "mode": "new",
+    "base_center": [
+     0,
+     "20 - y_sensors",
+     10.1
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 20,
+     "y": 13
+    },
+    "distance": "z_plate - 10.1"
+   },
+   "feature": "block_shim",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "shim_caster",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     10.1
+    ],
+    "direction": "+Z",
+    "radius": 1.2,
+    "distance": "z_plate - 10.1"
+   },
+   "feature": "hole_shim",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "shim_caster",
+    "feature_step": 54,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 13.5
+   },
+   "feature": "holes_shim",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "support_sensors",
+    "mode": "new",
+    "profile": {
+     "plane": "XZ",
+     "offset": "-y_sensors - 6.35",
+     "start": [
+      -40,
+      "gap_sensors + 3.07"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        -32,
+        "gap_sensors + 3.07"
+       ]
+      },
+      {
+       "line_to": [
+        -32,
+        "z_plate - 4"
+       ]
+      },
+      {
+       "line_to": [
+        32,
+        "z_plate - 4"
+       ]
+      },
+      {
+       "line_to": [
+        32,
+        "gap_sensors + 3.07"
+       ]
+      },
+      {
+       "line_to": [
+        40,
+        "gap_sensors + 3.07"
+       ]
+      },
+      {
+       "line_to": [
+        40,
+        "z_plate - 1"
+       ]
+      },
+      {
+       "line_to": [
+        -40,
+        "z_plate - 1"
+       ]
+      }
+     ]
+    },
+    "side": "positive",
+    "distance": 12.7
+   },
+   "feature": "clip",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "shim_caster",
+    "name": "shim_caster_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "support_sensors",
+    "name": "support_sensors_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "base_center": [
+     "x_motor - 9",
+     -20.1,
+     "d_wheel / 2 - 8.75"
+    ],
+    "direction": "+X",
+    "radius": 1.5,
+    "distance": 18.7
+   },
+   "feature": "hole_motor",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "motor",
+    "feature_step": 59,
+    "direction": "+Z",
+    "count": 2,
+    "spacing": 17.5
+   },
+   "feature": "holes_motor",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "base_center": [
+     "x_motor - 1.8",
+     11,
+     "d_wheel / 2"
+    ],
+    "direction": "+Y",
+    "size": {
+     "x": 3,
+     "z": 5
+    },
+    "distance": 5
+   },
+   "feature": "tongue",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "base_center": [
+     "x_motor + 9.7",
+     -11.2,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": 2,
+    "distance": 1.92
+   },
+   "feature": "lugpin",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "support_sensors",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "3.5 - y_sensors",
+     "z_plate - 4"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 44,
+     "y": 6
+    },
+    "distance": 3
+   },
+   "feature": "notch_cables",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "support_sensors",
+    "mode": "cut",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate - 1"
+    ],
+    "direction": "-Z",
+    "radius": 1.7,
+    "distance": 3
+   },
+   "feature": "hole_m3_support",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "support_sensors",
+    "feature_step": 64,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 56
+   },
+   "feature": "holes_m3_support",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "support_sensors",
+    "mode": "cut",
+    "base_center": [
+     -34.95,
+     "3.81 - y_sensors",
+     "gap_sensors + 3.07"
+    ],
+    "direction": "+Z",
+    "radius": 0.85,
+    "distance": "min(7, z_plate - gap_sensors - 5.07)"
+   },
+   "feature": "front_hole_m2",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "support_sensors",
+    "feature_step": 66,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 69.9
+   },
+   "feature": "front_holes_m2",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "support_sensors",
+    "radius": 2,
+    "edge_filter": {
+     "parallel_to": "Z",
+     "extreme": "max_x"
+    }
+   },
+   "feature": "corners_support",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "sensors",
+    "mode": "cut",
+    "base_center": [
+     -34.95,
+     "3.81 - y_sensors",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "+Z",
+    "radius": 1.09,
+    "distance": 1.57
+   },
+   "feature": "hole_header",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "support_sensors",
+    "radius": 2,
+    "edges": [
+     "clip.front/clip.seg_8",
+     "clip.back/clip.seg_8"
+    ]
+   },
+   "feature": "corners_support_l",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 69,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 69.9
+   },
+   "feature": "holes_header",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "sensors",
+    "mode": "add",
+    "base_center": [
+     -33.35,
+     "-y_sensors - 3.55",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "-Z",
+    "size": {
+     "x": 3.6,
+     "y": 2.9
+    },
+    "distance": 1.5
+   },
+   "feature": "eye",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 72,
+    "direction": "+X",
+    "count": 8,
+    "spacing": 9.525
+   },
+   "feature": "eyes",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "washers",
+    "mode": "new",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate - 1"
+    ],
+    "direction": "+Z",
+    "radius": 3.5,
+    "distance": 1
+   },
+   "feature": "cell_washers",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "washers",
+    "mode": "cut",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate - 1"
+    ],
+    "direction": "+Z",
+    "radius": 1.6,
+    "distance": 1
+   },
+   "feature": "hole_washers",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "washers",
+    "name": "washers_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "washers",
+    "position": [
+     56,
+     0,
+     0
+    ],
+    "name": "washers_2"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "spacer",
+    "mode": "cut",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "radius": 1.7,
+    "distance": "h_spacer"
+   },
+   "feature": "hole_rod",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "deck",
+    "mode": "cut",
+    "base_center": [
+     "-x_motor",
+     -66,
+     "z_plate + ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "radius": 1.7,
+    "distance": "ep"
+   },
+   "feature": "hole_deck",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "deck",
+    "feature_step": 79,
+    "direction": "+X",
+    "count": 2,
+    "spacing": "2 * x_motor",
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 88
+   },
+   "feature": "holes_deck",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "add",
+    "base_center": [
+     0,
+     "y_battery_box - 37",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 40,
+     "y": 2
+    },
+    "distance": 6
+   },
+   "feature": "edge_lip_front",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "add",
+    "base_center": [
+     0,
+     "y_battery_box + 37",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 40,
+     "y": 2
+    },
+    "distance": 6
+   },
+   "feature": "edge_lip_rear",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "add",
+    "base_center": [
+     34,
+     "y_battery_box + 20",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2,
+     "y": 20
+    },
+    "distance": 6
+   },
+   "feature": "edge_lip_l",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "add",
+    "base_center": [
+     -34,
+     "y_battery_box + 20",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2,
+     "y": 20
+    },
+    "distance": 6
+   },
+   "feature": "edge_lip_r",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "deck",
+    "mode": "cut",
+    "base_center": [
+     "-x_motor - 3.5",
+     -45,
+     "z_plate + ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 3,
+     "y": 21
+    },
+    "distance": "ep"
+   },
+   "feature": "slot_strap",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "deck",
+    "feature_step": 85,
+    "direction": "+X",
+    "count": 2,
+    "spacing": "2 * x_motor + 7"
+   },
+   "feature": "slots_strap",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "deck",
+    "mode": "cut",
+    "base_center": [
+     "x_motor - 10",
+     22,
+     "z_plate + ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "radius": 3.5,
+    "distance": "ep"
+   },
+   "feature": "way_leads_batteries",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "deck",
+    "radius": 4,
+    "edges": [
+     "plate_tall.left/plate_tall.front",
+     "plate_tall.right/plate_tall.front",
+     "plate_tall.left/plate_tall.back",
+     "plate_tall.right/plate_tall.back"
+    ]
+   },
+   "feature": "corners_deck",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_motor_130",
+    "plane": "XZ",
+    "offset": -37,
+    "contours": [
+     {
+      "name": "outside",
+      "rectangle": {
+       "center": [
+        "x_motor + 0.35",
+        "d_wheel / 2"
+       ],
+       "size": [
+        30,
+        30
+       ]
+      }
+     },
+     {
+      "name": "motor_round_part",
+      "hollow": true,
+      "path": {
+       "start": [
+        "x_motor + 8.05",
+        "d_wheel / 2 - 6.38"
+       ],
+       "segments": [
+        {
+         "line_to": [
+          "x_motor + 8.05",
+          "d_wheel / 2 + 6.38"
+         ]
+        },
+        {
+         "arc_to": [
+          "x_motor - 7.35",
+          "d_wheel / 2 + 6.38"
+         ],
+         "through": [
+          "x_motor + 0.35",
+          "d_wheel / 2 + 10"
+         ]
+        },
+        {
+         "line_to": [
+          "x_motor - 7.35",
+          "d_wheel / 2 - 6.38"
+         ]
+        },
+        {
+         "arc_to": [
+          "x_motor + 8.05",
+          "d_wheel / 2 - 6.38"
+         ],
+         "through": [
+          "x_motor + 0.35",
+          "d_wheel / 2 - 10"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "sketch": "profil_motor_130",
+    "side": "negative",
+    "distance": 20
+   },
+   "feature": "motor_130",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "motor",
+    "radius": 6,
+    "edges": [
+     "body.back/body.top",
+     "body.back/body.bottom"
+    ]
+   },
+   "feature": "round_reducer",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 9.35",
+     -31,
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 1,
+     "y": 12
+    },
+    "distance": 22.3
+   },
+   "feature": "col_motor",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "motor",
+    "plane": "YZ",
+    "offset": "x_motor + 0.35",
+    "feature_step": 92
+   },
+   "feature": "col_motor_2",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_bearing",
+    "plane": "XZ",
+    "offset": -52.4,
+    "contours": [
+     {
+      "rectangle": {
+       "center": [
+        "x_motor + 0.35",
+        "d_wheel / 2"
+       ],
+       "size": [
+        30,
+        30
+       ]
+      }
+     },
+     {
+      "hollow": true,
+      "circle": {
+       "center": [
+        "x_motor + 0.35",
+        "d_wheel / 2"
+       ],
+       "radius": 4.75
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "sketch": "profil_bearing",
+    "side": "negative",
+    "distance": 3
+   },
+   "feature": "bearing_motor",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "base_center": [
+     "x_motor + 0.35",
+     -53.4,
+     "d_wheel / 2"
+    ],
+    "direction": "-Y",
+    "radius": 1,
+    "distance": 2
+   },
+   "feature": "tip_shaft_motor",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "profile": {
+     "plane": "XY",
+     "offset": "d_wheel / 2",
+     "start": [
+      "x_motor + 8.85",
+      -30.5
+     ],
+     "segments": [
+      {
+       "line_to": [
+        "x_motor + 9.85",
+        -30.5
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor + 11.65",
+        -33
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor + 9.85",
+        -33
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor + 9.85",
+        -53.4
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 9.15",
+        -53.4
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 9.15",
+        -33
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 10.95",
+        -33
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 9.15",
+        -30.5
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 8.15",
+        -30.5
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 8.15",
+        -52.4
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor + 8.85",
+        -52.4
+       ]
+      }
+     ]
+    },
+    "side": "symmetric",
+    "distance": 7.5
+   },
+   "feature": "flange_motor",
+   "filled": [
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ],
+    [
+     "motor",
+     92
+    ],
+    [
+     "motor",
+     93
+    ],
+    [
+     "motor",
+     95
+    ]
+   ]
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "motor",
+    "mode": "add",
+    "base_center": [
+     "x_motor + 0.35",
+     -52.4,
+     "d_wheel / 2 - 7.5"
+    ],
+    "direction": "-Y",
+    "size": {
+     "x": 2.5,
+     "z": 0.5
+    },
+    "distance": 4
+   },
+   "feature": "lug_motor",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "motor",
+    "feature_step": 98,
+    "direction": "+Z",
+    "count": 2,
+    "spacing": 15
+   },
+   "feature": "lugs_motor",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_flats_of",
+    "plane": "YZ",
+    "offset": "x_motor + 9.7",
+    "contours": [
+     {
+      "rectangle": {
+       "center": [
+        2.85,
+        "d_wheel / 2"
+       ],
+       "size": [
+        2,
+        7
+       ]
+      }
+     },
+     {
+      "rectangle": {
+       "center": [
+        -2.85,
+        "d_wheel / 2"
+       ],
+       "size": [
+        2,
+        7
+       ]
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "base_center": [
+     "x_motor - 4",
+     13.4,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": 1.4,
+    "distance": 4
+   },
+   "feature": "hole_tongue",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "recess_inner",
+    "plane": "YZ",
+    "offset": "x_motor + 12.7",
+    "contours": [
+     {
+      "circle": {
+       "center": [
+        0,
+        "d_wheel / 2"
+       ],
+       "radius": "d_wheel / 2 - 7.5"
+      }
+     },
+     {
+      "hollow": true,
+      "circle": {
+       "center": [
+        0,
+        "d_wheel / 2"
+       ],
+       "radius": 6.5
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "wheel",
+    "mode": "cut",
+    "sketch": "recess_inner",
+    "side": "positive",
+    "distance": 10
+   },
+   "feature": "recess_hub",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "wheel",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 12.7 + w_wheel",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "-X",
+    "radius": "d_wheel / 2 - 7.5",
+    "distance": "w_wheel - 15"
+   },
+   "feature": "recess_outer",
+   "filled": []
+  },
+  {
+   "tool": "extrude_profile",
+   "args": {
+    "part": "wheel",
+    "mode": "cut",
+    "profile": {
+     "plane": "YZ",
+     "offset": "x_motor + 22",
+     "start": [
+      -2.5,
+      "d_wheel / 2 + 9"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        2.5,
+        "d_wheel / 2 + 9"
+       ]
+      },
+      {
+       "line_to": [
+        8.5,
+        "d_wheel - 12.5"
+       ]
+      },
+      {
+       "arc_to": [
+        -8.5,
+        "d_wheel - 12.5"
+       ],
+       "through": [
+        0,
+        "d_wheel - 10.5"
+       ]
+      }
+     ]
+    },
+    "side": "positive",
+    "distance": 7
+   },
+   "feature": "window_rim",
+   "filled": []
+  },
+  {
+   "tool": "circular_pattern",
+   "args": {
+    "part": "wheel",
+    "feature_step": 105,
+    "axis_point": [
+     "x_motor",
+     0,
+     "d_wheel / 2"
+    ],
+    "axis_direction": "+X",
+    "count": 6
+   },
+   "feature": "windows_rim",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_flats_of_hub",
+    "plane": "YZ",
+    "offset": "x_motor + 12.7",
+    "contours": [
+     {
+      "rectangle": {
+       "center": [
+        2.7,
+        "d_wheel / 2"
+       ],
+       "size": [
+        1.5,
+        5
+       ]
+      }
+     },
+     {
+      "rectangle": {
+       "center": [
+        -2.7,
+        "d_wheel / 2"
+       ],
+       "size": [
+        1.5,
+        5
+       ]
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "wheel",
+    "mode": "add",
+    "sketch": "profil_flats_of_hub",
+    "side": "positive",
+    "distance": 15
+   },
+   "feature": "flats_of_hub",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "tyre",
+    "mode": "new",
+    "base_center": [
+     "x_motor + 12.7",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": "d_wheel / 2",
+    "distance": "w_wheel"
+   },
+   "feature": "rubber",
+   "filled": []
+  },
+  {
+   "tool": "chamfer",
+   "args": {
+    "part": "tyre",
+    "distance": 1,
+    "edges": [
+     "rubber.side/rubber.left",
+     "rubber.side/rubber.right"
+    ]
+   },
+   "feature": "shoulder_tyre",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "tyre",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 12.7",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "radius": "d_wheel / 2 - 4",
+    "distance": "w_wheel"
+   },
+   "feature": "pocket_rim",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "tyre",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 12.7 + w_wheel / 4 - 1",
+     0,
+     "d_wheel - 1.3"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": "w_wheel / 2 - 2",
+     "y": 1.6
+    },
+    "distance": 3
+   },
+   "feature": "groove_tyre",
+   "filled": []
+  },
+  {
+   "tool": "circular_pattern",
+   "args": {
+    "part": "tyre",
+    "feature_step": 112,
+    "axis_point": [
+     "x_motor",
+     0,
+     "d_wheel / 2"
+    ],
+    "axis_direction": "+X",
+    "count": 30
+   },
+   "feature": "grooves_int",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "tyre",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 12.7 + 3 * w_wheel / 4 + 1",
+     "(d_wheel / 2) * sin(6)",
+     "d_wheel / 2 + (d_wheel / 2 - 1.3) * cos(6)"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": "w_wheel / 2 - 2",
+     "y": 1.6
+    },
+    "distance": 3
+   },
+   "feature": "groove_tyre_ext",
+   "filled": []
+  },
+  {
+   "tool": "circular_pattern",
+   "args": {
+    "part": "tyre",
+    "feature_step": 114,
+    "axis_point": [
+     "x_motor",
+     0,
+     "d_wheel / 2"
+    ],
+    "axis_direction": "+X",
+    "count": 30
+   },
+   "feature": "grooves_ext",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "caster",
+    "mode": "intersect",
+    "base_center": [
+     0,
+     "20 - y_sensors",
+     2
+    ],
+    "direction": "+Z",
+    "radius": 6.05,
+    "distance": 9
+   },
+   "feature": "cage_round_one",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "caster",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "15 - y_sensors",
+     2
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 14,
+     "y": 10
+    },
+    "distance": 1.7
+   },
+   "feature": "lip_low",
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_ears",
+    "plane": "XY",
+    "offset": 8.6,
+    "contours": [
+     {
+      "name": "ear_a",
+      "path": {
+       "start": [
+        6.75,
+        "17.2 - y_sensors"
+       ],
+       "segments": [
+        {
+         "arc_to": [
+          6.75,
+          "22.8 - y_sensors"
+         ],
+         "through": [
+          9.55,
+          "20 - y_sensors"
+         ]
+        },
+        {
+         "line_to": [
+          4.4,
+          "24 - y_sensors"
+         ]
+        },
+        {
+         "line_to": [
+          4.4,
+          "16 - y_sensors"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "name": "ear_b",
+      "path": {
+       "start": [
+        -6.75,
+        "17.2 - y_sensors"
+       ],
+       "segments": [
+        {
+         "arc_to": [
+          -6.75,
+          "22.8 - y_sensors"
+         ],
+         "through": [
+          -9.55,
+          "20 - y_sensors"
+         ]
+        },
+        {
+         "line_to": [
+          -4.4,
+          "24 - y_sensors"
+         ]
+        },
+        {
+         "line_to": [
+          -4.4,
+          "16 - y_sensors"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "caster",
+    "mode": "add",
+    "sketch": "profil_ears",
+    "distance": 1.5,
+    "side": "positive"
+   },
+   "feature": "ears",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "caster",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     10.1
+    ],
+    "direction": "-Z",
+    "radius": 1.15,
+    "distance": 8
+   },
+   "feature": "hole_ear",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "caster",
+    "feature_step": 120,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 13.5
+   },
+   "feature": "holes_ears",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "caster",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "20 - y_sensors",
+     10.1
+    ],
+    "direction": "-Z",
+    "radius": 2.85,
+    "distance": 2
+   },
+   "feature": "floor_drilled",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "tyre",
+    "name": "tyre_l",
+    "joint": {
+     "type": "fixed",
+     "against": [
+      "rubber.left",
+      "wheel_l:rim.right"
+     ],
+     "axis": [
+      "pocket_rim.side",
+      "wheel_l:bore.side"
+     ],
+     "offset": "-w_wheel"
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "tyre",
+    "name": "tyre_r",
+    "joint": {
+     "type": "fixed",
+     "against": [
+      "rubber.left",
+      "wheel_r:rim.right"
+     ],
+     "axis": [
+      "pocket_rim.side",
+      "wheel_r:bore.side"
+     ],
+     "offset": "-w_wheel"
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "board",
+    "mode": "cut",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep + h_posts"
+    ],
+    "direction": "+Z",
+    "radius": 1.6,
+    "distance": 1.6
+   },
+   "feature": "hole_mount_board",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "board",
+    "feature_step": 125,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 33,
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 44.5
+   },
+   "feature": "holes_mount_board",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "board",
+    "mode": "cut",
+    "base_center": [
+     -17.78,
+     -76.82,
+     "z_plate + ep + h_posts"
+    ],
+    "direction": "+Z",
+    "radius": 0.5,
+    "distance": 1.6
+   },
+   "feature": "pad",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "board",
+    "feature_step": 127,
+    "direction": "+X",
+    "count": 15,
+    "spacing": 2.54,
+    "direction2": "+Y",
+    "count2": 17,
+    "spacing2": 2.54
+   },
+   "feature": "grid_pads",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "header_female",
+    "mode": "new",
+    "base_center": [
+     -17.78,
+     -56.5,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2.54,
+     "y": 38.1
+    },
+    "distance": 8.5
+   },
+   "feature": "body_female",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "header_female",
+    "mode": "cut",
+    "base_center": [
+     -17.78,
+     -74.28,
+     "z_plate + ep + h_posts + 10.1"
+    ],
+    "direction": "-Z",
+    "size": {
+     "x": 1,
+     "y": 1
+    },
+    "distance": 7
+   },
+   "feature": "seat",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "header_female",
+    "feature_step": 130,
+    "direction": "+Y",
+    "count": 15,
+    "spacing": 2.54
+   },
+   "feature": "seats",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "header_female",
+    "mode": "add",
+    "base_center": [
+     -17.78,
+     -74.28,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "-Z",
+    "radius": 0.3,
+    "distance": 3
+   },
+   "feature": "tail_female",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "header_female",
+    "feature_step": 132,
+    "direction": "+Y",
+    "count": 15,
+    "spacing": 2.54
+   },
+   "feature": "tails_females",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "header_female",
+    "name": "header_female_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "header_female",
+    "name": "header_female_2",
+    "position": [
+     15.24,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "new",
+    "base_center": [
+     -10.16,
+     -56.5,
+     "z_plate + ep + h_posts + 12.64"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 17.8,
+     "y": 43.2
+    },
+    "distance": 1.6
+   },
+   "feature": "circuit_nano",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nano",
+    "mode": "cut",
+    "base_center": [
+     -17.78,
+     -76.82,
+     "z_plate + ep + h_posts + 12.64"
+    ],
+    "direction": "+Z",
+    "radius": 0.82,
+    "distance": 1.6
+   },
+   "feature": "hole_nano",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "nano",
+    "feature_step": 137,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 15.24,
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 40.64
+   },
+   "feature": "holes_nano",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -17.78,
+     -56.5,
+     "z_plate + ep + h_posts + 10.1"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2.5,
+     "y": 38.1
+    },
+    "distance": 2.54
+   },
+   "feature": "bar_nano",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "nano",
+    "feature_step": 139,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 15.24
+   },
+   "feature": "bars_nano",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -17.78,
+     -74.28,
+     "z_plate + ep + h_posts + 4.1"
+    ],
+    "direction": "+Z",
+    "radius": 0.32,
+    "distance": 11
+   },
+   "feature": "pin_nano",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "nano",
+    "feature_step": 141,
+    "direction": "+Y",
+    "count": 15,
+    "spacing": 2.54,
+    "direction2": "+X",
+    "count2": 2,
+    "spacing2": 15.24
+   },
+   "feature": "pins_nano",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -10.16,
+     -74.7,
+     "z_plate + ep + h_posts + 14.24"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 7.7,
+     "y": 9.2
+    },
+    "distance": 3.9
+   },
+   "feature": "usb_mini",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "cut",
+    "base_center": [
+     -10.16,
+     -79.3,
+     "z_plate + ep + h_posts + 16.19"
+    ],
+    "direction": "+Y",
+    "size": {
+     "x": 6.7,
+     "z": 2.9
+    },
+    "distance": 6
+   },
+   "feature": "opening_usb",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -10.16,
+     -60,
+     "z_plate + ep + h_posts + 14.24"
+    ],
+    "direction": "+Z",
+    "sides": 4,
+    "across_flats": 7,
+    "distance": 1
+   },
+   "feature": "atmega328",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -10.16,
+     -51,
+     "z_plate + ep + h_posts + 14.24"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 6,
+     "y": 3.5
+    },
+    "distance": 1.8
+   },
+   "feature": "button_reset",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -10.16,
+     -51,
+     "z_plate + ep + h_posts + 16.04"
+    ],
+    "direction": "+Z",
+    "radius": 0.9,
+    "distance": 0.7
+   },
+   "feature": "push_reset",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -13.91,
+     -46,
+     "z_plate + ep + h_posts + 14.24"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 0.8,
+     "y": 1.6
+    },
+    "distance": 0.6
+   },
+   "feature": "led_nano",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "nano",
+    "feature_step": 148,
+    "direction": "+X",
+    "count": 4,
+    "spacing": 2.5
+   },
+   "feature": "leds_nano",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nano",
+    "mode": "cut",
+    "base_center": [
+     -12.7,
+     -40,
+     "z_plate + ep + h_posts + 12.64"
+    ],
+    "direction": "+Z",
+    "radius": 0.5,
+    "distance": 1.6
+   },
+   "feature": "hole_icsp",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "nano",
+    "feature_step": 150,
+    "direction": "+X",
+    "count": 3,
+    "spacing": 2.54,
+    "direction2": "+Y",
+    "count2": 2,
+    "spacing2": 2.54
+   },
+   "feature": "holes_icsp",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "nano",
+    "mode": "add",
+    "base_center": [
+     -10.16,
+     -60,
+     "z_plate + ep + h_posts + 12.64"
+    ],
+    "direction": "-Z",
+    "size": {
+     "x": 5.3,
+     "y": 10.2
+    },
+    "distance": 1.8
+   },
+   "feature": "chip_usb",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nano",
+    "name": "nano_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "new",
+    "base_center": [
+     8.89,
+     -62.85,
+     "z_plate + ep + h_posts + 4.14"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 17.8,
+     "y": 25.4
+    },
+    "distance": 1.6
+   },
+   "feature": "circuit_driver",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "driver",
+    "radius": 2,
+    "edge_filter": {
+     "parallel_to": "Z"
+    }
+   },
+   "feature": "corners_driver",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "driver",
+    "mode": "cut",
+    "base_center": [
+     2.54,
+     -73.05,
+     "z_plate + ep + h_posts + 4.14"
+    ],
+    "direction": "+Z",
+    "radius": 1.1,
+    "distance": 1.6
+   },
+   "feature": "hole_driver",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "driver",
+    "feature_step": 156,
+    "direction": "+Y",
+    "count": 2,
+    "spacing": 20.4
+   },
+   "feature": "holes_driver",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     2.54,
+     -62.85,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2.5,
+     "y": 15.24
+    },
+    "distance": 2.54
+   },
+   "feature": "bar_driver",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "driver",
+    "feature_step": 158,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 12.7
+   },
+   "feature": "bars_driver",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     2.54,
+     -69.2,
+     "z_plate + ep + h_posts - 1.4"
+    ],
+    "direction": "+Z",
+    "radius": 0.32,
+    "distance": 8
+   },
+   "feature": "pin_driver",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "driver",
+    "feature_step": 160,
+    "direction": "+Y",
+    "count": 6,
+    "spacing": 2.54,
+    "direction2": "+X",
+    "count2": 2,
+    "spacing2": 12.7
+   },
+   "feature": "pins_driver",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     8.3,
+     -71.7,
+     "z_plate + ep + h_posts + 5.74"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 7,
+     "y": 6.5
+    },
+    "distance": 8.5
+   },
+   "feature": "terminals",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "cut",
+    "base_center": [
+     6.55,
+     -74.95,
+     "z_plate + ep + h_posts + 8.2"
+    ],
+    "direction": "+Y",
+    "size": {
+     "x": 2.3,
+     "z": 2.5
+    },
+    "distance": 4.5
+   },
+   "feature": "inlet_lead",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "driver",
+    "feature_step": 163,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 3.5
+   },
+   "feature": "inlets_leads",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "driver",
+    "mode": "cut",
+    "base_center": [
+     6.55,
+     -71.7,
+     "z_plate + ep + h_posts + 14.24"
+    ],
+    "direction": "-Z",
+    "radius": 1.3,
+    "distance": 1
+   },
+   "feature": "screw_terminals",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "driver",
+    "feature_step": 165,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 3.5
+   },
+   "feature": "screw_terminal_blocks",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     8.5,
+     -60.3,
+     "z_plate + ep + h_posts + 5.74"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 4.4,
+     "y": 5
+    },
+    "distance": 1.1
+   },
+   "feature": "chip_drv8833",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     10.9,
+     -56.5,
+     "z_plate + ep + h_posts + 5.74"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 3.2,
+     "y": 1.6
+    },
+    "distance": 1.4
+   },
+   "feature": "capacitor_driver",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "driver",
+    "name": "driver_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "regulator",
+    "mode": "new",
+    "base_center": [
+     7.62,
+     -43.1,
+     "z_plate + ep + h_posts + 4.14"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 7.6,
+     "y": 11.4
+    },
+    "distance": 1
+   },
+   "feature": "circuit_regulator",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "regulator",
+    "mode": "add",
+    "base_center": [
+     7.62,
+     -38.72,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 7.62,
+     "y": 2.3
+    },
+    "distance": 2.54
+   },
+   "feature": "bar_regulator",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "regulator",
+    "mode": "add",
+    "base_center": [
+     5.08,
+     -38.72,
+     "z_plate + ep + h_posts - 1.4"
+    ],
+    "direction": "+Z",
+    "radius": 0.32,
+    "distance": 7.5
+   },
+   "feature": "pin_regulator",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "regulator",
+    "feature_step": 172,
+    "direction": "+X",
+    "count": 3,
+    "spacing": 2.54
+   },
+   "feature": "pins_regulator",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "regulator",
+    "mode": "add",
+    "base_center": [
+     7.62,
+     -45.5,
+     "z_plate + ep + h_posts + 5.14"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 4.2,
+     "y": 4.2
+    },
+    "distance": 3.3
+   },
+   "feature": "coil_regulator",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "regulator",
+    "mode": "add",
+    "base_center": [
+     7.62,
+     -41.3,
+     "z_plate + ep + h_posts + 5.14"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 3,
+     "y": 3
+    },
+    "distance": 1
+   },
+   "feature": "chip_regulator",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "regulator",
+    "name": "regulator_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "y_battery_box - 5",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 61,
+     "y": 57
+    },
+    "distance": 18
+   },
+   "feature": "pocket_batteries",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "y_battery_box + 29.25",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 61,
+     "y": 8.5
+    },
+    "distance": 18
+   },
+   "feature": "pocket_switch",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "y_battery_box",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 61,
+     "y": 67
+    },
+    "distance": 1.8
+   },
+   "feature": "slider_cover",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "base_center": [
+     -15,
+     "y_battery_box - 5",
+     "z_plate + 2 * ep + h_spacer + 13.6"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2,
+     "y": 57
+    },
+    "distance": 4.4
+   },
+   "feature": "rib_batteries",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 180,
+    "direction": "+X",
+    "count": 3,
+    "spacing": 15
+   },
+   "feature": "ribs_batteries",
+   "filled": []
+  },
+  {
+   "tool": "revolve_profile",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "profile": {
+     "plane": "XY",
+     "offset": "z_plate + 2 * ep + h_spacer + 9.35",
+     "start": [
+      -22.5,
+      "y_battery_box + 17.4"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        -19.5,
+        "y_battery_box + 17.4"
+       ]
+      },
+      {
+       "line_to": [
+        -19.5,
+        "y_battery_box + 18.4"
+       ]
+      },
+      {
+       "line_to": [
+        -21,
+        "y_battery_box + 18.9"
+       ]
+      },
+      {
+       "line_to": [
+        -18.8,
+        "y_battery_box + 19.6"
+       ]
+      },
+      {
+       "line_to": [
+        -18.8,
+        "y_battery_box + 20.4"
+       ]
+      },
+      {
+       "line_to": [
+        -21,
+        "y_battery_box + 21.1"
+       ]
+      },
+      {
+       "line_to": [
+        -18.2,
+        "y_battery_box + 22"
+       ]
+      },
+      {
+       "line_to": [
+        -18.2,
+        "y_battery_box + 23.5"
+       ]
+      },
+      {
+       "line_to": [
+        -22.5,
+        "y_battery_box + 23.5"
+       ]
+      }
+     ]
+    },
+    "axis_point": [
+     -22.5,
+     "y_battery_box",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "axis_direction": "+Y"
+   },
+   "feature": "spring_a",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 182,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 30
+   },
+   "feature": "springs_a",
+   "filled": []
+  },
+  {
+   "tool": "revolve_profile",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "profile": {
+     "plane": "XY",
+     "offset": "z_plate + 2 * ep + h_spacer + 9.35",
+     "start": [
+      -7.5,
+      "y_battery_box - 27.4"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        -4.5,
+        "y_battery_box - 27.4"
+       ]
+      },
+      {
+       "line_to": [
+        -4.5,
+        "y_battery_box - 28.4"
+       ]
+      },
+      {
+       "line_to": [
+        -6,
+        "y_battery_box - 28.9"
+       ]
+      },
+      {
+       "line_to": [
+        -3.8,
+        "y_battery_box - 29.6"
+       ]
+      },
+      {
+       "line_to": [
+        -3.8,
+        "y_battery_box - 30.4"
+       ]
+      },
+      {
+       "line_to": [
+        -6,
+        "y_battery_box - 31.1"
+       ]
+      },
+      {
+       "line_to": [
+        -3.2,
+        "y_battery_box - 32"
+       ]
+      },
+      {
+       "line_to": [
+        -3.2,
+        "y_battery_box - 33.5"
+       ]
+      },
+      {
+       "line_to": [
+        -7.5,
+        "y_battery_box - 33.5"
+       ]
+      }
+     ]
+    },
+    "axis_point": [
+     -7.5,
+     "y_battery_box",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "axis_direction": "+Y"
+   },
+   "feature": "spring_b",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 184,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 30
+   },
+   "feature": "springs_b",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "base_center": [
+     -22.5,
+     "y_battery_box - 33.5",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "direction": "+Y",
+    "size": {
+     "x": 8,
+     "z": 8
+    },
+    "distance": 0.4
+   },
+   "feature": "contact_a",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 186,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 30
+   },
+   "feature": "contacts_a",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "base_center": [
+     -7.5,
+     "y_battery_box + 23.5",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "direction": "-Y",
+    "size": {
+     "x": 8,
+     "z": 8
+    },
+    "distance": 0.4
+   },
+   "feature": "contact_b",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 188,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 30
+   },
+   "feature": "contacts_b",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "cut",
+    "base_center": [
+     18,
+     "y_battery_box + 29",
+     "z_plate + 2 * ep + h_spacer + 20"
+    ],
+    "direction": "-Z",
+    "size": {
+     "x": 9,
+     "y": 4.5
+    },
+    "distance": 1
+   },
+   "feature": "frame_switch",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "base_center": [
+     20,
+     "y_battery_box + 29",
+     "z_plate + 2 * ep + h_spacer + 19"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 3.5,
+     "y": 3
+    },
+    "distance": 2
+   },
+   "feature": "slide_switch",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "battery_box",
+    "radius": 2.5,
+    "edges": [
+     "case.left/case.front",
+     "case.right/case.front",
+     "case.left/case.back",
+     "case.right/case.back"
+    ]
+   },
+   "feature": "corners_case",
+   "filled": []
+  },
+  {
+   "tool": "sweep",
+   "args": {
+    "part": "battery_box",
+    "mode": "add",
+    "path": {
+     "start": [
+      "x_motor - 11",
+      "y_battery_box + 35",
+      "z_plate + 2 * ep + h_spacer + 5"
+     ],
+     "segments": [
+      {
+       "line_to": [
+        "x_motor - 11",
+        19,
+        "z_plate + 2 * ep + h_spacer + 5"
+       ]
+      },
+      {
+       "arc_to": [
+        "x_motor - 11",
+        22,
+        "z_plate + 2 * ep + h_spacer + 2"
+       ],
+       "through": [
+        "x_motor - 11",
+        21.12132,
+        "z_plate + 2 * ep + h_spacer + 4.12132"
+       ]
+      },
+      {
+       "line_to": [
+        "x_motor - 11",
+        22,
+        "z_plate + ep + h_spacer - 9"
+       ]
+      }
+     ]
+    },
+    "section": {
+     "circle": {
+      "radius": 0.75
+     }
+    }
+   },
+   "feature": "lead_red_one",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "battery_box",
+    "feature_step": 193,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 2.2
+   },
+   "feature": "lead_noir",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "cover_batteries",
+    "mode": "new",
+    "base_center": [
+     0,
+     "y_battery_box",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 60.6,
+     "y": 66.6
+    },
+    "distance": 1.8
+   },
+   "feature": "plate_cover",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "cover_batteries",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "y_battery_box + 29",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "radius": 1.2,
+    "distance": 1.8
+   },
+   "feature": "hole_screw_cover",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "cover_batteries",
+    "mode": "cut",
+    "base_center": [
+     0,
+     "y_battery_box - 27",
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 20,
+     "y": 1
+    },
+    "distance": 0.6
+   },
+   "feature": "ridge_cover",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "cover_batteries",
+    "feature_step": 197,
+    "direction": "+Y",
+    "count": 4,
+    "spacing": 2.5
+   },
+   "feature": "ridges_cover",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "cell_aa",
+    "mode": "new",
+    "base_center": [
+     -22.5,
+     "y_battery_box - 32.1",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "direction": "+Y",
+    "radius": 7.2,
+    "distance": 49.5
+   },
+   "feature": "body_cell",
+   "filled": []
+  },
+  {
+   "tool": "fillet",
+   "args": {
+    "part": "cell_aa",
+    "radius": 0.6,
+    "edges": [
+     "body_cell.side/body_cell.front",
+     "body_cell.side/body_cell.back"
+    ]
+   },
+   "feature": "edges_out_cell",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "cell_aa",
+    "mode": "add",
+    "base_center": [
+     -22.5,
+     "y_battery_box - 32.1",
+     "z_plate + 2 * ep + h_spacer + 9.35"
+    ],
+    "direction": "-Y",
+    "radius": 2.75,
+    "distance": 1
+   },
+   "feature": "terminal_plus",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "cover_batteries",
+    "name": "cover_batteries_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "cell_aa",
+    "name": "cell_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "cell_aa",
+    "name": "cell_2",
+    "rotation": {
+     "axis": "Z",
+     "angle": 180
+    },
+    "position": [
+     -30,
+     "2 * y_battery_box - 10",
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "cell_aa",
+    "name": "cell_3",
+    "position": [
+     30,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "cell_aa",
+    "name": "cell_4",
+    "rotation": {
+     "axis": "Z",
+     "angle": 180
+    },
+    "position": [
+     0,
+     "2 * y_battery_box - 10",
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "create_sketch",
+   "args": {
+    "name": "profil_strap",
+    "plane": "XZ",
+    "offset": -45,
+    "contours": [
+     {
+      "name": "outside_strap",
+      "path": {
+       "start": [
+        "-x_motor - 4.5",
+        "z_plate + ep + h_spacer - 2"
+       ],
+       "segments": [
+        {
+         "line_to": [
+          "x_motor + 4.5",
+          "z_plate + ep + h_spacer - 2"
+         ]
+        },
+        {
+         "line_to": [
+          "x_motor + 4.5",
+          "z_plate + 2 * ep + h_spacer"
+         ]
+        },
+        {
+         "line_to": [
+          34.5,
+          "z_plate + 2 * ep + h_spacer + 22"
+         ]
+        },
+        {
+         "line_to": [
+          -34.5,
+          "z_plate + 2 * ep + h_spacer + 22"
+         ]
+        },
+        {
+         "line_to": [
+          "-x_motor - 4.5",
+          "z_plate + 2 * ep + h_spacer"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "name": "inside_strap",
+      "hollow": true,
+      "path": {
+       "start": [
+        "-x_motor - 2.5",
+        "z_plate + ep + h_spacer"
+       ],
+       "segments": [
+        {
+         "line_to": [
+          "x_motor + 2.5",
+          "z_plate + ep + h_spacer"
+         ]
+        },
+        {
+         "line_to": [
+          "x_motor + 2.5",
+          "z_plate + 2 * ep + h_spacer"
+         ]
+        },
+        {
+         "line_to": [
+          32.6,
+          "z_plate + 2 * ep + h_spacer + 20"
+         ]
+        },
+        {
+         "line_to": [
+          -32.6,
+          "z_plate + 2 * ep + h_spacer + 20"
+         ]
+        },
+        {
+         "line_to": [
+          "-x_motor - 2.5",
+          "z_plate + 2 * ep + h_spacer"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "strap",
+    "mode": "new",
+    "sketch": "profil_strap",
+    "side": "symmetric",
+    "distance": 20
+   },
+   "feature": "strip_strap",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "strap",
+    "name": "strap_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "sensors",
+    "mode": "cut",
+    "base_center": [
+     -16.37,
+     "2.7 - y_sensors",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "+Z",
+    "radius": 0.5,
+    "distance": 1.57
+   },
+   "feature": "pad_sensors",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 210,
+    "direction": "+X",
+    "count": 11,
+    "spacing": 2.54
+   },
+   "feature": "pads_sensors",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "sensors",
+    "mode": "cut",
+    "base_center": [
+     -34.25,
+     "-y_sensors - 3.55",
+     "gap_sensors"
+    ],
+    "direction": "+Z",
+    "radius": 0.7,
+    "distance": 0.4
+   },
+   "feature": "lens",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "sensors",
+    "mode": "add",
+    "base_center": [
+     -21,
+     "1.5 - y_sensors",
+     "gap_sensors + 3.07"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2.9,
+     "y": 1.3
+    },
+    "distance": 1.1
+   },
+   "feature": "transistor_sensors",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "sensors",
+    "mode": "add",
+    "base_center": [
+     -25.2,
+     "-2 - y_sensors",
+     "gap_sensors + 3.07"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 1.6,
+     "y": 0.8
+    },
+    "distance": 0.5
+   },
+   "feature": "resistor_sensors",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "caster",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     8.6
+    ],
+    "direction": "-Z",
+    "radius": 2.1,
+    "distance": 6
+   },
+   "feature": "way_head",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x40",
+    "mode": "new",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "+Z",
+    "radius": 2.75,
+    "distance": 3
+   },
+   "feature": "head_35",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x40",
+    "mode": "add",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate + 2 * ep + h_spacer"
+    ],
+    "direction": "-Z",
+    "radius": 1.45,
+    "distance": "h_spacer + 10"
+   },
+   "feature": "rod_35",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m3x40",
+    "mode": "cut",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate + 2 * ep + h_spacer + 3"
+    ],
+    "direction": "-Z",
+    "sides": 6,
+    "across_flats": 2.5,
+    "distance": 1.5
+   },
+   "feature": "six_sides_cut_35",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x25",
+    "mode": "new",
+    "base_center": [
+     "x_motor + 9.7",
+     -20.1,
+     "d_wheel / 2 - 8.75"
+    ],
+    "direction": "+X",
+    "radius": 2.85,
+    "distance": 1.65
+   },
+   "feature": "head_25",
+   "filled": []
+  },
+  {
+   "tool": "chamfer",
+   "args": {
+    "part": "screw_m3x25",
+    "distance": 0.9,
+    "edges": [
+     "head_25.side/head_25.right"
+    ]
+   },
+   "feature": "domed_25",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x25",
+    "mode": "add",
+    "base_center": [
+     "x_motor + 9.7",
+     -20.1,
+     "d_wheel / 2 - 8.75"
+    ],
+    "direction": "-X",
+    "radius": 1.45,
+    "distance": 25
+   },
+   "feature": "rod_25",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m3x25",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 11.35",
+     -20.1,
+     "d_wheel / 2 - 8.75"
+    ],
+    "direction": "-X",
+    "sides": 6,
+    "across_flats": 2,
+    "distance": 1
+   },
+   "feature": "six_sides_cut_25",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x12",
+    "mode": "new",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "radius": 2.75,
+    "distance": 3
+   },
+   "feature": "head_12",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x12",
+    "mode": "add",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate + ep"
+    ],
+    "direction": "-Z",
+    "radius": 1.45,
+    "distance": 12
+   },
+   "feature": "rod_12",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m3x12",
+    "mode": "cut",
+    "base_center": [
+     -28,
+     "-y_sensors",
+     "z_plate + ep + 3"
+    ],
+    "direction": "-Z",
+    "sides": 6,
+    "across_flats": 2.5,
+    "distance": 1.5
+   },
+   "feature": "six_sides_cut_12",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x6",
+    "mode": "new",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "+Z",
+    "radius": 2.75,
+    "distance": 3
+   },
+   "feature": "head_6",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m3x6",
+    "mode": "add",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "-Z",
+    "radius": 1.24,
+    "distance": 6
+   },
+   "feature": "rod_6",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m3x6",
+    "mode": "cut",
+    "base_center": [
+     -16.5,
+     -78.75,
+     "z_plate + ep + h_posts + 4.6"
+    ],
+    "direction": "-Z",
+    "sides": 6,
+    "across_flats": 2.5,
+    "distance": 1.5
+   },
+   "feature": "six_sides_cut_6",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m2x8",
+    "mode": "new",
+    "base_center": [
+     -34.95,
+     "3.81 - y_sensors",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "-Z",
+    "radius": 1.9,
+    "distance": 1.4
+   },
+   "feature": "head_m2x8",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m2x8",
+    "mode": "add",
+    "base_center": [
+     -34.95,
+     "3.81 - y_sensors",
+     "gap_sensors + 1.5"
+    ],
+    "direction": "+Z",
+    "radius": 0.84,
+    "distance": 8
+   },
+   "feature": "rod_m2x8",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m2x8",
+    "mode": "cut",
+    "base_center": [
+     -34.95,
+     "3.81 - y_sensors",
+     "gap_sensors + 0.1"
+    ],
+    "direction": "+Z",
+    "sides": 6,
+    "across_flats": 1.5,
+    "distance": 0.8
+   },
+   "feature": "six_sides_cut_m2x8",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m2x16",
+    "mode": "new",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     8.6
+    ],
+    "direction": "-Z",
+    "radius": 1.9,
+    "distance": 1.4
+   },
+   "feature": "head_m2x16",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "screw_m2x16",
+    "mode": "add",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     8.6
+    ],
+    "direction": "+Z",
+    "radius": 0.96,
+    "distance": 16
+   },
+   "feature": "rod_m2x16",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "screw_m2x16",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     7.2
+    ],
+    "direction": "+Z",
+    "sides": 6,
+    "across_flats": 1.5,
+    "distance": 0.8
+   },
+   "feature": "six_sides_cut_m2x16",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "nut_m3",
+    "mode": "new",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate"
+    ],
+    "direction": "-Z",
+    "sides": 6,
+    "across_flats": 5.5,
+    "distance": 2.4
+   },
+   "feature": "body_nut_m3",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nut_m3",
+    "mode": "cut",
+    "base_center": [
+     "x_motor",
+     22,
+     "z_plate"
+    ],
+    "direction": "-Z",
+    "radius": 1.5,
+    "distance": 2.4
+   },
+   "feature": "thread_m3",
+   "filled": []
+  },
+  {
+   "tool": "extrude_polygon",
+   "args": {
+    "part": "nut_m2",
+    "mode": "new",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "sides": 6,
+    "across_flats": 4,
+    "distance": 1.6
+   },
+   "feature": "body_nut_m2",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "nut_m2",
+    "mode": "cut",
+    "base_center": [
+     -6.75,
+     "20 - y_sensors",
+     "z_plate + ep"
+    ],
+    "direction": "+Z",
+    "radius": 1,
+    "distance": 1.6
+   },
+   "feature": "thread_m2",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x40",
+    "name": "screw_35_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x40",
+    "name": "screw_35_2",
+    "position": [
+     "-2 * x_motor",
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x40",
+    "name": "screw_35_3",
+    "position": [
+     0,
+     -88,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x40",
+    "name": "screw_35_4",
+    "position": [
+     "-2 * x_motor",
+     -88,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_35_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_35_2",
+    "position": [
+     "-2 * x_motor",
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_35_3",
+    "position": [
+     0,
+     -88,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_35_4",
+    "position": [
+     "-2 * x_motor",
+     -88,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x25",
+    "name": "screw_motor_l1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x25",
+    "name": "screw_motor_l2",
+    "position": [
+     0,
+     0,
+     17.5
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x25",
+    "name": "screw_motor_r1",
+    "rotation": {
+     "axis": "Z",
+     "angle": 180
+    },
+    "position": [
+     0,
+     -40.2,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x25",
+    "name": "screw_motor_r2",
+    "rotation": {
+     "axis": "Z",
+     "angle": 180
+    },
+    "position": [
+     0,
+     -40.2,
+     17.5
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_motor_l1",
+    "rotation": {
+     "axis": "Y",
+     "angle": 90
+    },
+    "position": [
+     "x_motor - 12 - z_plate",
+     -42.1,
+     "d_wheel / 2 - 8.75 + x_motor"
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_motor_l2",
+    "rotation": {
+     "axis": "Y",
+     "angle": 90
+    },
+    "position": [
+     "x_motor - 12 - z_plate",
+     -42.1,
+     "d_wheel / 2 + 8.75 + x_motor"
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_motor_r1",
+    "rotation": {
+     "axis": "Y",
+     "angle": 90
+    },
+    "position": [
+     "14.4 - x_motor - z_plate",
+     -42.1,
+     "d_wheel / 2 - 8.75 + x_motor"
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_motor_r2",
+    "rotation": {
+     "axis": "Y",
+     "angle": 90
+    },
+    "position": [
+     "14.4 - x_motor - z_plate",
+     -42.1,
+     "d_wheel / 2 + 8.75 + x_motor"
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x12",
+    "name": "screw_sensors_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x12",
+    "name": "screw_sensors_2",
+    "position": [
+     56,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_sensors_1",
+    "position": [
+     "-28 - x_motor",
+     "-y_sensors - 22",
+     -4
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m3",
+    "name": "nut_sensors_2",
+    "position": [
+     "28 - x_motor",
+     "-y_sensors - 22",
+     -4
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x6",
+    "name": "screw_board_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x6",
+    "name": "screw_board_2",
+    "position": [
+     33,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x6",
+    "name": "screw_board_3",
+    "position": [
+     0,
+     44.5,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m3x6",
+    "name": "screw_board_4",
+    "position": [
+     33,
+     44.5,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m2x8",
+    "name": "screw_header_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m2x8",
+    "name": "screw_header_2",
+    "position": [
+     69.9,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m2x16",
+    "name": "screw_caster_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "screw_m2x16",
+    "name": "screw_caster_2",
+    "position": [
+     13.5,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m2",
+    "name": "nut_caster_1"
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "nut_m2",
+    "name": "nut_caster_2",
+    "position": [
+     13.5,
+     0,
+     0
+    ]
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "caster",
+    "feature_step": 215,
+    "direction": "+X",
+    "count": 2,
+    "spacing": 13.5
+   },
+   "feature": "passages_of_heads",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 214,
+    "direction": "+X",
+    "count": 8,
+    "spacing": 7.2
+   },
+   "feature": "resistors_sensors",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 212,
+    "direction": "+X",
+    "count": 8,
+    "spacing": 9.525
+   },
+   "feature": "lenses",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "sensors",
+    "mode": "cut",
+    "base_center": [
+     -32.45,
+     "-y_sensors - 3.55",
+     "gap_sensors"
+    ],
+    "direction": "+Z",
+    "radius": 0.7,
+    "distance": 0.4
+   },
+   "feature": "lens_2",
+   "filled": []
+  },
+  {
+   "tool": "linear_pattern",
+   "args": {
+    "part": "sensors",
+    "feature_step": 272,
+    "direction": "+X",
+    "count": 8,
+    "spacing": 9.525
+   },
+   "feature": "lenses_2",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "motor",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 0.35",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "symmetric": true,
+    "radius": 2.85,
+    "distance": 30
+   },
+   "feature": "way_axle",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "axle_motor",
+    "mode": "new",
+    "base_center": [
+     "x_motor + 0.35",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "+X",
+    "symmetric": true,
+    "radius": 2.75,
+    "distance": 36.9
+   },
+   "feature": "axle",
+   "filled": []
+  },
+  {
+   "tool": "extrude_sketch",
+   "args": {
+    "part": "axle_motor",
+    "mode": "cut",
+    "sketch": "profil_flats_of",
+    "side": "positive",
+    "distance": 10
+   },
+   "feature": "flats_of_axle",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "axle_motor",
+    "plane": "YZ",
+    "offset": "x_motor + 0.35",
+    "feature_step": 276
+   },
+   "feature": "flats_of_axle_2",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "axle_motor",
+    "mode": "cut",
+    "base_center": [
+     "x_motor + 18.8",
+     0,
+     "d_wheel / 2"
+    ],
+    "direction": "-X",
+    "radius": 0.95,
+    "distance": 8
+   },
+   "feature": "hole_axle",
+   "filled": []
+  },
+  {
+   "tool": "mirror",
+   "args": {
+    "part": "axle_motor",
+    "plane": "YZ",
+    "offset": "x_motor + 0.35",
+    "feature_step": 278
+   },
+   "feature": "hole_axle_2",
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "axle_motor",
+    "name": "axle_l",
+    "joint": {
+     "type": "fixed",
+     "against": [
+      "axle.left",
+      "wheel_l:rim.right"
+     ],
+     "axis": [
+      "axle.side",
+      "wheel_l:bore.side"
+     ],
+     "offset": "-w_wheel - 30.8"
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "add_instance",
+   "args": {
+    "part": "axle_motor",
+    "name": "axle_r",
+    "joint": {
+     "type": "fixed",
+     "against": [
+      "axle.left",
+      "wheel_r:rim.right"
+     ],
+     "axis": [
+      "axle.side",
+      "wheel_r:bore.side"
+     ],
+     "offset": "-w_wheel - 30.8"
+    }
+   },
+   "feature": null,
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     15.24,
+     -62.85,
+     "z_plate + ep + h_posts + 1.6"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 2.5,
+     "y": 20.32
+    },
+    "distance": 2.54
+   },
+   "feature": "bar_driver_8",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     15.24,
+     -71.74,
+     "z_plate + ep + h_posts - 1.4"
+    ],
+    "direction": "+Z",
+    "radius": 0.32,
+    "distance": 8
+   },
+   "feature": "pin_vm",
+   "filled": []
+  },
+  {
+   "tool": "extrude_circle",
+   "args": {
+    "part": "driver",
+    "mode": "add",
+    "base_center": [
+     15.24,
+     -53.96,
+     "z_plate + ep + h_posts - 1.4"
+    ],
+    "direction": "+Z",
+    "radius": 0.32,
+    "distance": 8
+   },
+   "feature": "pin_ain1",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     -15.35,
+     -72.5,
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 6.9,
+     "y": 4
+    },
+    "distance": "ep"
+   },
+   "feature": "way_cables_left",
+   "filled": []
+  },
+  {
+   "tool": "extrude_rectangle",
+   "args": {
+    "part": "chassis",
+    "mode": "cut",
+    "base_center": [
+     12.65,
+     -72.5,
+     "z_plate"
+    ],
+    "direction": "+Z",
+    "size": {
+     "x": 1.5,
+     "y": 4
+    },
+    "distance": "ep"
+   },
+   "feature": "way_cables_right",
+   "filled": []
+  }
+ ],
+ "waiting": [],
+ "parts": {
+  "motor": {
+   "volume": 23375.88,
+   "bbox": {
+    "min": [
+     24.05,
+     -56.4,
+     21.35
+    ],
+    "max": [
+     46.65,
+     16.0,
+     43.65
+    ],
+    "size": [
+     22.6,
+     72.4,
+     22.3
+    ],
+    "center": [
+     35.35,
+     -20.2,
+     32.5
+    ]
+   }
+  },
+  "wheel": {
+   "volume": 21816.969,
+   "bbox": {
+    "min": [
+     47.7,
+     -28.5,
+     4.0
+    ],
+    "max": [
+     73.7,
+     28.5,
+     61.0
+    ],
+    "size": [
+     26.0,
+     57.0,
+     57.0
+    ],
+    "center": [
+     60.7,
+     0.0,
+     32.5
+    ]
+   }
+  },
+  "chassis": {
+   "volume": 34615.793,
+   "bbox": {
+    "min": [
+     -44.0,
+     -88.0,
+     18.35
+    ],
+    "max": [
+     44.0,
+     28.0,
+     45.65
+    ],
+    "size": [
+     88.0,
+     116.0,
+     27.3
+    ],
+    "center": [
+     0.0,
+     -30.0,
+     32.0
+    ]
+   }
+  },
+  "sensors": {
+   "volume": 1592.842,
+   "bbox": {
+    "min": [
+     -37.45,
+     -86.35,
+     4.0
+    ],
+    "max": [
+     37.45,
+     -73.65,
+     8.17
+    ],
+    "size": [
+     74.9,
+     12.7,
+     4.17
+    ],
+    "center": [
+     0.0,
+     -80.0,
+     6.085
+    ]
+   }
+  },
+  "caster": {
+   "volume": 399.832,
+   "bbox": {
+    "min": [
+     -9.55,
+     -66.05,
+     2.8
+    ],
+    "max": [
+     9.55,
+     -53.95,
+     10.1
+    ],
+    "size": [
+     19.1,
+     12.1,
+     7.3
+    ],
+    "center": [
+     0.0,
+     -60.0,
+     6.45
+    ]
+   }
+  },
+  "spacer": {
+   "volume": 1235.588,
+   "bbox": {
+    "min": [
+     31.0,
+     18.0,
+     21.35
+    ],
+    "max": [
+     39.0,
+     26.0,
+     51.35
+    ],
+    "size": [
+     8.0,
+     8.0,
+     30.0
+    ],
+    "center": [
+     35.0,
+     22.0,
+     36.35
+    ]
+   }
+  },
+  "deck": {
+   "volume": 27988.392,
+   "bbox": {
+    "min": [
+     -44.0,
+     -75.0,
+     51.35
+    ],
+    "max": [
+     44.0,
+     28.0,
+     60.35
+    ],
+    "size": [
+     88.0,
+     103.0,
+     9.0
+    ],
+    "center": [
+     0.0,
+     -23.5,
+     55.85
+    ]
+   }
+  },
+  "battery_box": {
+   "volume": 22643.04,
+   "bbox": {
+    "min": [
+     -32.5,
+     -57.5,
+     42.35
+    ],
+    "max": [
+     32.5,
+     22.75,
+     75.35
+    ],
+    "size": [
+     65.0,
+     80.25,
+     33.0
+    ],
+    "center": [
+     0.0,
+     -17.375,
+     58.85
+    ]
+   }
+  },
+  "board": {
+   "volume": 2828.086,
+   "bbox": {
+    "min": [
+     -20.0,
+     -81.5,
+     31.35
+    ],
+    "max": [
+     20.0,
+     -31.5,
+     32.95
+    ],
+    "size": [
+     40.0,
+     50.0,
+     1.6
+    ],
+    "center": [
+     0.0,
+     -56.5,
+     32.15
+    ]
+   }
+  },
+  "caster_ball": {
+   "volume": 448.921,
+   "bbox": {
+    "min": [
+     -4.75,
+     -64.75,
+     0.0
+    ],
+    "max": [
+     4.75,
+     -55.25,
+     9.5
+    ],
+    "size": [
+     9.5,
+     9.5,
+     9.5
+    ],
+    "center": [
+     0.0,
+     -60.0,
+     4.75
+    ]
+   }
+  },
+  "shim_caster": {
+   "volume": 2070.356,
+   "bbox": {
+    "min": [
+     -10.0,
+     -66.5,
+     10.1
+    ],
+    "max": [
+     10.0,
+     -53.5,
+     18.35
+    ],
+    "size": [
+     20.0,
+     13.0,
+     8.25
+    ],
+    "center": [
+     0.0,
+     -60.0,
+     14.225
+    ]
+   }
+  },
+  "support_sensors": {
+   "volume": 3633.546,
+   "bbox": {
+    "min": [
+     -40.0,
+     -86.35,
+     7.07
+    ],
+    "max": [
+     40.0,
+     -73.65,
+     17.35
+    ],
+    "size": [
+     80.0,
+     12.7,
+     10.28
+    ],
+    "center": [
+     0.0,
+     -80.0,
+     12.21
+    ]
+   }
+  },
+  "washers": {
+   "volume": 30.442,
+   "bbox": {
+    "min": [
+     -31.5,
+     -83.5,
+     17.35
+    ],
+    "max": [
+     -24.5,
+     -76.5,
+     18.35
+    ],
+    "size": [
+     7.0,
+     7.0,
+     1.0
+    ],
+    "center": [
+     -28.0,
+     -80.0,
+     17.85
+    ]
+   }
+  },
+  "tyre": {
+   "volume": 18410.75,
+   "bbox": {
+    "min": [
+     47.7,
+     -32.5,
+     0.0
+    ],
+    "max": [
+     73.7,
+     32.5,
+     65.0
+    ],
+    "size": [
+     26.0,
+     65.0,
+     65.0
+    ],
+    "center": [
+     60.7,
+     0.0,
+     32.5
+    ]
+   }
+  },
+  "header_female": {
+   "volume": 730.302,
+   "bbox": {
+    "min": [
+     -19.05,
+     -75.55,
+     29.95
+    ],
+    "max": [
+     -16.51,
+     -37.45,
+     41.45
+    ],
+    "size": [
+     2.54,
+     38.1,
+     11.5
+    ],
+    "center": [
+     -17.78,
+     -56.5,
+     35.7
+    ]
+   }
+  },
+  "nano": {
+   "volume": 2108.01,
+   "bbox": {
+    "min": [
+     -19.06,
+     -79.3,
+     35.45
+    ],
+    "max": [
+     -1.26,
+     -34.9,
+     49.49
+    ],
+    "size": [
+     17.8,
+     44.4,
+     14.04
+    ],
+    "center": [
+     -10.16,
+     -57.1,
+     42.47
+    ]
+   }
+  },
+  "driver": {
+   "volume": 1304.674,
+   "bbox": {
+    "min": [
+     -0.01,
+     -75.55,
+     29.95
+    ],
+    "max": [
+     17.79,
+     -50.15,
+     45.59
+    ],
+    "size": [
+     17.8,
+     25.4,
+     15.64
+    ],
+    "center": [
+     8.89,
+     -62.85,
+     37.77
+    ]
+   }
+  },
+  "regulator": {
+   "volume": 202.19,
+   "bbox": {
+    "min": [
+     3.81,
+     -48.8,
+     29.95
+    ],
+    "max": [
+     11.43,
+     -37.4,
+     39.79
+    ],
+    "size": [
+     7.62,
+     11.4,
+     9.84
+    ],
+    "center": [
+     7.62,
+     -43.1,
+     34.87
+    ]
+   }
+  },
+  "cover_batteries": {
+   "volume": 7208.585,
+   "bbox": {
+    "min": [
+     -30.3,
+     -55.3,
+     54.35
+    ],
+    "max": [
+     30.3,
+     11.3,
+     56.15
+    ],
+    "size": [
+     60.6,
+     66.6,
+     1.8
+    ],
+    "center": [
+     0.0,
+     -22.0,
+     55.25
+    ]
+   }
+  },
+  "cell_aa": {
+   "volume": 8078.476,
+   "bbox": {
+    "min": [
+     -29.7,
+     -55.1,
+     56.5
+    ],
+    "max": [
+     -15.3,
+     -4.6,
+     70.9
+    ],
+    "size": [
+     14.4,
+     50.5,
+     14.4
+    ],
+    "center": [
+     -22.5,
+     -29.85,
+     63.7
+    ]
+   }
+  },
+  "strap": {
+   "volume": 7920.0,
+   "bbox": {
+    "min": [
+     -39.5,
+     -55.0,
+     49.35
+    ],
+    "max": [
+     39.5,
+     -35.0,
+     76.35
+    ],
+    "size": [
+     79.0,
+     20.0,
+     27.0
+    ],
+    "center": [
+     0.0,
+     -45.0,
+     62.85
+    ]
+   }
+  },
+  "screw_m3x40": {
+   "volume": 327.364,
+   "bbox": {
+    "min": [
+     32.25,
+     19.25,
+     14.35
+    ],
+    "max": [
+     37.75,
+     24.75,
+     57.35
+    ],
+    "size": [
+     5.5,
+     5.5,
+     43.0
+    ],
+    "center": [
+     35.0,
+     22.0,
+     35.85
+    ]
+   }
+  },
+  "screw_m3x25": {
+   "volume": 197.281,
+   "bbox": {
+    "min": [
+     19.7,
+     -22.95,
+     20.9
+    ],
+    "max": [
+     46.35,
+     -17.25,
+     26.6
+    ],
+    "size": [
+     26.65,
+     5.7,
+     5.7
+    ],
+    "center": [
+     33.025,
+     -20.1,
+     23.75
+    ]
+   }
+  },
+  "screw_m3x12": {
+   "volume": 142.418,
+   "bbox": {
+    "min": [
+     -30.75,
+     -82.75,
+     9.35
+    ],
+    "max": [
+     -25.25,
+     -77.25,
+     24.35
+    ],
+    "size": [
+     5.5,
+     5.5,
+     15.0
+    ],
+    "center": [
+     -28.0,
+     -80.0,
+     16.85
+    ]
+   }
+  },
+  "screw_m3x6": {
+   "volume": 92.139,
+   "bbox": {
+    "min": [
+     -19.25,
+     -81.5,
+     26.95
+    ],
+    "max": [
+     -13.75,
+     -76.0,
+     35.95
+    ],
+    "size": [
+     5.5,
+     5.5,
+     9.0
+    ],
+    "center": [
+     -16.5,
+     -78.75,
+     31.45
+    ]
+   }
+  },
+  "screw_m2x8": {
+   "volume": 32.052,
+   "bbox": {
+    "min": [
+     -36.85,
+     -78.09,
+     4.1
+    ],
+    "max": [
+     -33.05,
+     -74.29,
+     13.5
+    ],
+    "size": [
+     3.8,
+     3.8,
+     9.4
+    ],
+    "center": [
+     -34.95,
+     -76.19,
+     8.8
+    ]
+   }
+  },
+  "screw_m2x16": {
+   "volume": 60.643,
+   "bbox": {
+    "min": [
+     -8.65,
+     -61.9,
+     7.2
+    ],
+    "max": [
+     -4.85,
+     -58.1,
+     24.6
+    ],
+    "size": [
+     3.8,
+     3.8,
+     17.4
+    ],
+    "center": [
+     -6.75,
+     -60.0,
+     15.9
+    ]
+   }
+  },
+  "nut_m3": {
+   "volume": 45.909,
+   "bbox": {
+    "min": [
+     31.8246,
+     19.25,
+     15.95
+    ],
+    "max": [
+     38.1754,
+     24.75,
+     18.35
+    ],
+    "size": [
+     6.3509,
+     5.5,
+     2.4
+    ],
+    "center": [
+     35.0,
+     22.0,
+     17.15
+    ]
+   }
+  },
+  "nut_m2": {
+   "volume": 17.144,
+   "bbox": {
+    "min": [
+     -9.0594,
+     -62.0,
+     21.35
+    ],
+    "max": [
+     -4.4406,
+     -58.0,
+     22.95
+    ],
+    "size": [
+     4.6188,
+     4.0,
+     1.6
+    ],
+    "center": [
+     -6.75,
+     -60.0,
+     22.15
+    ]
+   }
+  },
+  "axle_motor": {
+   "volume": 739.054,
+   "bbox": {
+    "min": [
+     16.9,
+     -2.75,
+     29.75
+    ],
+    "max": [
+     53.8,
+     2.75,
+     35.25
+    ],
+    "size": [
+     36.9,
+     5.5,
+     5.5
+    ],
+    "center": [
+     35.35,
+     0.0,
+     32.5
+    ]
+   }
+  }
+ }
+}
