@@ -10,7 +10,7 @@ authors = [
 ]
 requires-python = ">=3.12,<3.15"
 dependencies = [
-    "build123d>=0.14.0",
+    "build123d>=0.14.0,<0.15",
     "mcp>=2.3.0",
     "numpy>=2.5.5",
     "scipy>=1.18.1",
